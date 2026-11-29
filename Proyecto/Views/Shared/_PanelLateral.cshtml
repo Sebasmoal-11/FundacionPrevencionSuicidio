@@ -1,0 +1,50 @@
+@{
+    string activo = ViewData["PanelActivo"] as string ?? "";
+}
+
+<aside class="panel-lateral">
+    <div class="panel-lateral-marca">
+        <span class="panel-marca-simbolo" aria-hidden="true"></span>
+        <span>
+            <strong>Fundación</strong>
+            <small>Prevención del Suicidio</small>
+        </span>
+    </div>
+
+    <nav class="panel-menu" aria-label="Módulos del sistema">
+        <a class="panel-menu-item @(activo == "inicio" ? "activo" : null)"
+           asp-controller="Acceso" asp-action="Personal"
+           aria-current="@(activo == "inicio" ? "page" : null)">Inicio</a>
+
+        <a class="panel-menu-item @(activo == "alertas" ? "activo" : null)"
+           asp-controller="Alertas" asp-action="Index"
+           aria-current="@(activo == "alertas" ? "page" : null)">Alertas</a>
+
+        <a class="panel-menu-item @(activo == "casos" ? "activo" : null)"
+           asp-controller="Personal" asp-action="GestionCasos"
+           aria-current="@(activo == "casos" ? "page" : null)">
+            Gestión de casos
+        </a>
+        <span class="panel-menu-item deshabilitado">
+            Factores de riesgo <small>Pronto</small>
+        </span>
+        <span class="panel-menu-item deshabilitado">
+            Seguimientos <small>Pronto</small>
+        </span>
+        <a class="panel-menu-item @(activo == "solicitudes" ? "activo" : null)"
+           asp-controller="Personal" asp-action="SolicitudesAcompanamiento"
+           aria-current="@(activo == "solicitudes" ? "page" : null)">
+            Solicitudes
+        </a>
+        <span class="panel-menu-item deshabilitado">
+            Comunicación <small>Pronto</small>
+        </span>
+        <span class="panel-menu-item deshabilitado">
+            Estadísticas <small>Pronto</small>
+        </span>
+    </nav>
+
+    <p class="panel-lateral-nota">
+        Los apartados marcados como «Pronto» se habilitarán en las próximas etapas.
+    </p>
+</aside>

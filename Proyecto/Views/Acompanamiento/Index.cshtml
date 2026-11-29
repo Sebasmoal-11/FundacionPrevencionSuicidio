@@ -1,0 +1,251 @@
+@{
+    ViewData["Title"] = "Mis solicitudes de acompañamiento";
+}
+
+@section Styles {
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="@Url.Content("~/css/solicitudes-acompanamiento.css")" rel="stylesheet" />
+}
+
+<main class="solicitudes-page"
+      data-url-listar="@Url.Action("Listar", "Acompanamiento")"
+      data-url-detalle="@Url.Action("Detalle", "Acompanamiento")"
+      data-url-crear="@Url.Action("Crear", "Acompanamiento")">
+    <div id="solicitudes-antiforgery" hidden>@Html.AntiForgeryToken()</div>
+
+    <div class="solicitudes-shell container-xxl">
+        <nav class="solicitudes-breadcrumb" aria-label="Navegación del panel de usuario">
+            <a href="@Url.Action("Index", "ChatbotWeb")" class="solicitudes-link">Asistente virtual</a>
+            <span class="solicitudes-breadcrumb-separator" aria-hidden="true">/</span>
+            <span aria-current="page">Mis solicitudes de acompañamiento</span>
+        </nav>
+
+        <header class="solicitudes-hero">
+            <div>
+                <p class="solicitudes-eyebrow">Acompañamiento</p>
+                <h1>Mis solicitudes de acompañamiento</h1>
+                <p class="solicitudes-lead">
+                    Aquí puedes realizar nuevas solicitudes y consultar el seguimiento de las que ya enviaste.
+                    Estamos contigo durante todo el proceso.
+                </p>
+            </div>
+            <button type="button" class="btn solicitudes-btn-primary" data-bs-toggle="modal" data-bs-target="#modalNuevaSolicitud">
+                <span class="solicitudes-btn-icon" aria-hidden="true">＋</span>
+                Solicitar acompañamiento
+            </button>
+        </header>
+
+        <section class="solicitudes-summary" aria-label="Resumen de solicitudes">
+            <article class="solicitudes-summary-card">
+                <span class="solicitudes-summary-icon solicitudes-summary-icon-total" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false"><path d="M8 3.5h8a2 2 0 0 1 2 2V20l-6-3-6 3V5.5a2 2 0 0 1 2-2Z"/></svg>
+                </span>
+                <div>
+                    <strong id="resumenTotal">0</strong>
+                    <span>Total de solicitudes</span>
+                </div>
+            </article>
+
+            <article class="solicitudes-summary-card">
+                <span class="solicitudes-summary-icon solicitudes-summary-icon-pending" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 5h-2v6l4.7 2.8 1-1.7-3.7-2.2V7Z"/></svg>
+                </span>
+                <div>
+                    <strong id="resumenPendientes">0</strong>
+                    <span>Pendientes</span>
+                </div>
+            </article>
+
+            <article class="solicitudes-summary-card">
+                <span class="solicitudes-summary-icon solicitudes-summary-icon-active" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s-7.5-4.9-10-9.3C.5 8.7 2.6 5 6.2 5c2.1 0 3.9 1.1 5.8 3.3C13.9 6.1 15.7 5 17.8 5c3.6 0 5.7 3.7 4.2 6.7C19.5 16.1 12 21 12 21Z"/></svg>
+                </span>
+                <div>
+                    <strong id="resumenAtencion">0</strong>
+                    <span>En atención</span>
+                </div>
+            </article>
+
+            <article class="solicitudes-summary-card">
+                <span class="solicitudes-summary-icon solicitudes-summary-icon-done" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false"><path d="m9.5 16.2-4-4L4 13.7l5.5 5.5L20 8.7 18.6 7.3l-9.1 8.9Z"/></svg>
+                </span>
+                <div>
+                    <strong id="resumenAtendidas">0</strong>
+                    <span>Atendidas</span>
+                </div>
+            </article>
+        </section>
+
+        <section class="solicitudes-panel" aria-labelledby="tituloHistorial">
+            <div class="solicitudes-panel-header">
+                <div>
+                    <h2 id="tituloHistorial">Historial de solicitudes</h2>
+                    <p>Consulta el estado y el seguimiento de cada solicitud.</p>
+                </div>
+
+                <div class="solicitudes-filters" role="group" aria-label="Filtrar solicitudes por estado">
+                    <button type="button" class="solicitudes-filter is-active" data-filter="todas">Todas</button>
+                    <button type="button" class="solicitudes-filter" data-filter="pendiente">Pendientes</button>
+                    <button type="button" class="solicitudes-filter" data-filter="en-atencion">En atención</button>
+                    <button type="button" class="solicitudes-filter" data-filter="atendida">Atendidas</button>
+                </div>
+            </div>
+
+            <div id="contenedorSolicitudes" class="solicitudes-list" aria-live="polite"></div>
+
+            <div id="estadoVacio" class="solicitudes-empty d-none">
+                <div class="solicitudes-empty-art" aria-hidden="true">
+                    <svg viewBox="0 0 160 120">
+                        <path d="M31 91c0-30 22-55 49-55s49 25 49 55" fill="#f0e4ef" />
+                        <path d="M49 91c0-20 14-36 31-36s31 16 31 36" fill="#fffdf8" stroke="#ded5ca" stroke-width="3" />
+                        <circle cx="72" cy="76" r="5" fill="#4f3765" />
+                        <circle cx="88" cy="76" r="5" fill="#4f3765" />
+                        <path d="M72 90c5 4 11 4 16 0" fill="none" stroke="#4f3765" stroke-width="3" stroke-linecap="round" />
+                        <path d="M80 36v-14" stroke="#4f3765" stroke-width="3" stroke-linecap="round" />
+                        <circle cx="80" cy="17" r="4" fill="#4f3765" />
+                    </svg>
+                </div>
+                <h3 id="tituloEstadoVacio">Aún no tienes solicitudes</h3>
+                <p id="mensajeEstadoVacio">
+                    Cuando realices tu primera solicitud, podrás consultarla y su seguimiento desde este espacio.
+                </p>
+                <button type="button" class="btn solicitudes-btn-primary" data-bs-toggle="modal" data-bs-target="#modalNuevaSolicitud">
+                    Realizar mi primera solicitud
+                </button>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div class="modal fade solicitudes-modal" id="modalNuevaSolicitud" tabindex="-1" aria-labelledby="tituloNuevaSolicitud" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="formNuevaSolicitud" novalidate>
+                <div class="modal-header">
+                    <div>
+                        <p class="solicitudes-eyebrow">Nueva solicitud</p>
+                        <h2 class="modal-title" id="tituloNuevaSolicitud">Solicitar acompañamiento</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="solicitudes-help-note">
+                        <strong>Estás en un espacio seguro.</strong>
+                        Puedes contarnos brevemente qué estás viviendo o en qué necesitas apoyo.
+                        No es necesario que encuentres las palabras perfectas.
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcionSolicitud" class="form-label">
+                            ¿En qué necesitas acompañamiento?
+                            <span class="solicitudes-required" aria-hidden="true">*</span>
+                        </label>
+                        <textarea
+                            id="descripcionSolicitud"
+                            name="descripcionSolicitud"
+                            class="form-control solicitudes-textarea"
+                            rows="6"
+                            maxlength="1000"
+                            aria-describedby="ayudaDescripcion errorDescripcion"
+                            placeholder="Puedes escribir con tus propias palabras…"
+                            required></textarea>
+                        <div id="ayudaDescripcion" class="form-text">
+                            Tu mensaje será tratado con respeto y confidencialidad.
+                        </div>
+                        <div class="solicitudes-field-footer">
+                            <div id="errorDescripcion" class="solicitudes-invalid-feedback d-none">
+                                Por favor, cuéntanos brevemente en qué necesitas apoyo.
+                            </div>
+                            <span class="solicitudes-char-counter"><span id="contadorCaracteres">0</span>/1000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer solicitudes-modal-actions">
+                    <button type="button" class="btn solicitudes-btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn solicitudes-btn-primary" id="btnEnviarSolicitud">Enviar solicitud</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade solicitudes-modal" id="modalConfirmarEnvio" tabindex="-1" aria-labelledby="tituloConfirmarEnvio" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content solicitudes-confirm-content">
+            <div class="modal-body text-center">
+                <span class="solicitudes-confirm-icon" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><path d="M24 5a19 19 0 1 0 0 38 19 19 0 0 0 0-38Zm-2 27-8-8 2.8-2.8 5.2 5.2 10.4-10.4L35.2 19 22 32Z"/></svg>
+                </span>
+                <h2 id="tituloConfirmarEnvio" class="solicitudes-confirm-title">¿Enviar esta solicitud?</h2>
+                <p>
+                    Revisa tu mensaje antes de confirmar. Una vez enviada, podrás consultar su estado desde tu historial.
+                </p>
+                <blockquote id="resumenConfirmacion" class="solicitudes-quote"></blockquote>
+                <div class="solicitudes-confirm-actions">
+                    <button type="button" class="btn solicitudes-btn-secondary" data-bs-dismiss="modal">Volver a revisar</button>
+                    <button type="button" class="btn solicitudes-btn-primary" id="btnConfirmarEnvio">Sí, enviar solicitud</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade solicitudes-modal" id="modalDetalleSolicitud" tabindex="-1" aria-labelledby="tituloDetalleSolicitud" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <p class="solicitudes-eyebrow">Detalle de solicitud</p>
+                    <h2 class="modal-title" id="tituloDetalleSolicitud">Solicitud</h2>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="solicitudes-detail-status">
+                    <span id="detalleEstado" class="solicitudes-badge"></span>
+                    <span id="detalleActualizacion" class="solicitudes-detail-updated"></span>
+                </div>
+
+                <dl class="solicitudes-detail-grid">
+                    <div>
+                        <dt>Número de solicitud</dt>
+                        <dd id="detalleNumero"></dd>
+                    </div>
+                    <div>
+                        <dt>Enviada el</dt>
+                        <dd id="detalleFecha"></dd>
+                    </div>
+                </dl>
+
+                <div class="solicitudes-detail-message">
+                    <h3>Tu mensaje</h3>
+                    <p id="detalleDescripcion"></p>
+                </div>
+
+                <div id="detalleInformacionSeguimiento" class="solicitudes-tracking-box"></div>
+            </div>
+            <div class="modal-footer solicitudes-modal-actions">
+                <button type="button" class="btn solicitudes-btn-secondary" data-bs-dismiss="modal">Regresar al listado</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed top-0 end-0 p-3 solicitudes-toast-container">
+    <div id="toastNotificacion" class="toast solicitudes-toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+            <span class="solicitudes-toast-icon" aria-hidden="true"></span>
+            <strong class="me-auto" id="toastTitulo"></strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+        </div>
+        <div class="toast-body" id="toastMensaje"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="@Url.Content("~/js/solicitudes-acompanamiento-user.js")"></script>
+}

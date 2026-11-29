@@ -3,6 +3,7 @@
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Gestión de casos";
+    ViewData["PanelActivo"] = "casos";
 
     string[] indicadores =
         { "indicador-amarillo", "indicador-verde", "indicador-gris", "indicador-morado" };
@@ -32,67 +33,13 @@
 }
 
 @section Styles {
+    <link rel="stylesheet" href="~/css/panel.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/gestion-casos.css" asp-append-version="true" />
 }
 
-<div class="gestion-casos">
+<div class="panel gestion-casos">
 
-    <!-- Barra lateral -->
-    <aside class="casos-sidebar">
-        <div class="casos-marca">
-            <span class="casos-logo" aria-hidden="true"></span>
-            <div>
-                <strong>Fundación</strong>
-                <small>Prevención del Suicidio</small>
-            </div>
-        </div>
-
-        <nav class="casos-menu" aria-label="Módulos del sistema">
-
-            <span class="menu-titulo">Operación</span>
-
-            <a class="menu-item"
-               asp-controller="Acceso"
-               asp-action="Personal">
-                <span>Panel principal</span>
-            </a>
-
-            <a class="menu-item"
-               asp-controller="Alertas"
-               asp-action="Index">
-                <span>Alertas</span>
-            </a>
-
-            <a class="menu-item activo" href="#" aria-current="page">
-                <span>Gestión de casos</span>
-            </a>
-
-            <span class="menu-item deshabilitado">
-                Seguimientos
-                <small>Pronto</small>
-            </span>
-
-            <span class="menu-item deshabilitado">
-                Solicitudes
-                <small>Pronto</small>
-            </span>
-
-            <span class="menu-item deshabilitado">
-                Comunicación
-                <small>Pronto</small>
-            </span>
-
-            <span class="menu-item deshabilitado">
-                Estadísticas
-                <small>Pronto</small>
-            </span>
-
-        </nav>
-
-        <div class="casos-sidebar-nota">
-            Plataforma de atención y seguimiento del personal de la Fundación.
-        </div>
-    </aside>
+    <partial name="_PanelLateral" />
 
     <!-- Contenido -->
     <main class="casos-contenido">

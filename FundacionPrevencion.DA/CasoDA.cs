@@ -60,6 +60,28 @@ namespace FundacionPrevencion.DA
             return existe == 1;
         }
 
+        // Bloquea la solicitud y confirma que existe y que aún no tiene caso.
+        // Debe llamarse dentro de una transacción.
+        private async Task<bool> BloquearSolicitudSinCaso(int idSolicitud)
+        {
+            int existe = await _context.Database.SqlQuery<int>($"""
+                SELECT 1 AS [Value]
+                FROM dbo.solicitudacompanamiento WITH (UPDLOCK, HOLDLOCK)
+                WHERE id_solicitud = {idSolicitud}
+                """).FirstOrDefaultAsync();
+
+            if (existe != 1)
+                return false;
+
+            int conCaso = await _context.Database.SqlQuery<int>($"""
+                SELECT 1 AS [Value]
+                FROM dbo.casoorigensolicitud WITH (UPDLOCK, HOLDLOCK)
+                WHERE id_solicitud = {idSolicitud}
+                """).FirstOrDefaultAsync();
+
+            return conCaso != 1;
+        }
+
         public async Task<List<Caso>> Listar(
             int cedulaEmpleado,
             int? idEstado,
@@ -146,6 +168,9 @@ namespace FundacionPrevencion.DA
                 .FirstOrDefaultAsync();
         }
 
+        // Si se indica idSolicitud, en la misma transacción se vincula el caso
+        // con la solicitud y, si se indica idEstadoSolicitud, se actualiza su estado.
+        // Devuelve 0 si la alerta o la solicitud ya tienen caso asociado.
         public async Task<int> Crear(
             int cedulaUsuario,
             string descripcion,
@@ -153,13 +178,22 @@ namespace FundacionPrevencion.DA
             int cedulaEmpleadoAsignado,
             int idEstadoAsignacion,
             int? idAlerta,
-            DateTime fecha)
+            DateTime fecha,
+            int? idSolicitud = null,
+            int? idEstadoSolicitud = null)
         {
             await using var transaccion = await _context.Database
                 .BeginTransactionAsync(IsolationLevel.Serializable);
 
             try
             {
+                if (idSolicitud.HasValue
+                    && !await BloquearSolicitudSinCaso(idSolicitud.Value))
+                {
+                    await transaccion.RollbackAsync();
+                    return 0;
+                }
+
                 int idEstadoActivo = await _context.Estadoactivos
                     .Where(e => e.Nombre == "Activo")
                     .Select(e => e.IdEstadoActivo)
@@ -210,6 +244,26 @@ namespace FundacionPrevencion.DA
                 }
 
                 await _context.SaveChangesAsync();
+
+                // casoorigensolicitud no tiene entidad propia: se inserta con SQL
+                // después de guardar el caso, dentro de la misma transacción.
+                if (idSolicitud.HasValue)
+                {
+                    await _context.Database.ExecuteSqlAsync($"""
+                        INSERT dbo.casoorigensolicitud (id_caso, id_solicitud)
+                        VALUES ({idCaso}, {idSolicitud.Value})
+                        """);
+
+                    if (idEstadoSolicitud.HasValue)
+                    {
+                        await _context.Database.ExecuteSqlAsync($"""
+                            UPDATE dbo.solicitudacompanamiento
+                            SET id_estado_solicitud = {idEstadoSolicitud.Value}
+                            WHERE id_solicitud = {idSolicitud.Value}
+                            """);
+                    }
+                }
+
                 await transaccion.CommitAsync();
                 return idCaso;
             }

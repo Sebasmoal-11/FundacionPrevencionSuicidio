@@ -9,6 +9,7 @@
     var conversacion = mensaje.IdConversacionNavigation;
 
     ViewData["Title"] = $"Alerta {alerta.IdAlerta}";
+    ViewData["PanelActivo"] = "alertas";
 
     string ClaseEstado(string nombre) => nombre switch
     {
@@ -20,10 +21,15 @@
 }
 
 @section Styles {
+    <link rel="stylesheet" href="~/css/panel.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/alertas.css" asp-append-version="true" />
 }
 
-<div class="alertas-page">
+<div class="panel">
+
+    <partial name="_PanelLateral" />
+
+    <div class="alertas-page">
 
     <p class="alerta-detalle-volver">
         <a asp-action="Index">&larr; Volver al listado de alertas</a>
@@ -269,5 +275,7 @@
         }
 
     </section>
+
+    </div>
 
 </div>

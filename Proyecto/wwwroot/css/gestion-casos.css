@@ -9,10 +9,6 @@
     --borde: #ded5ca;
     --tenue: #655c6d;
     --fondo: #f7f2ea;
-    display: grid;
-    grid-template-columns: 15.5rem minmax(0, 1fr);
-    gap: 1.8rem;
-    padding: 1.8rem 0 2.5rem;
     color: var(--tinta);
     font-family: system-ui, sans-serif;
 }
@@ -821,11 +817,6 @@
 /* Responsive */
 
 @media (max-width: 1150px) {
-    .gestion-casos {
-        grid-template-columns: 13.5rem minmax(0, 1fr);
-        gap: 1rem;
-    }
-
     .casos-resumen {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -841,35 +832,12 @@
     }
 }
 
-@media (max-width: 850px) {
-    .gestion-casos {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .casos-sidebar {
-        position: static;
-        min-height: auto;
-    }
-
-    .casos-menu {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .casos-sidebar-nota {
-        margin-top: 1rem;
-    }
-}
-
 @media (max-width: 600px) {
     .casos-resumen {
         grid-template-columns: minmax(0, 1fr);
     }
 
     .filtros-formulario {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .casos-menu {
         grid-template-columns: minmax(0, 1fr);
     }
 

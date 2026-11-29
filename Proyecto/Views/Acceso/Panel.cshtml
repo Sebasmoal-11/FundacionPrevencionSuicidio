@@ -33,9 +33,9 @@
             <span class="panel-menu-item deshabilitado">
                 Seguimientos <small>Pronto</small>
             </span>
-            <span class="panel-menu-item deshabilitado">
-                Solicitudes <small>Pronto</small>
-            </span>
+            <a class="panel-menu-item" asp-controller="Personal" asp-action="SolicitudesAcompanamiento">
+                Solicitudes
+            </a>
             <span class="panel-menu-item deshabilitado">
                 Comunicación <small>Pronto</small>
             </span>
@@ -124,7 +124,7 @@
                 <span class="panel-etiqueta panel-etiqueta--pendiente">Próximamente</span>
             </div>
 
-            <div class="panel-tarjeta panel-tarjeta--pendiente">
+            <a class="panel-tarjeta" asp-controller="Personal" asp-action="SolicitudesAcompanamiento">
                 <span class="panel-tarjeta-icono" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -135,8 +135,8 @@
                 <span class="panel-tarjeta-texto">
                     Atienda las solicitudes de acompañamiento de los usuarios.
                 </span>
-                <span class="panel-etiqueta panel-etiqueta--pendiente">Próximamente</span>
-            </div>
+                <span class="panel-etiqueta">Disponible</span>
+            </a>
 
             <div class="panel-tarjeta panel-tarjeta--pendiente">
                 <span class="panel-tarjeta-icono" aria-hidden="true">

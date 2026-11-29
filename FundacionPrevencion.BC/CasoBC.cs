@@ -106,6 +106,8 @@ namespace FundacionPrevencion.BC
                 return (0, "Los datos del caso no son válidos.");
             if (datos.IdAlerta.HasValue && datos.IdAlerta.Value <= 0)
                 return (0, "La alerta indicada no es válida.");
+            if (datos.IdSolicitud.HasValue && datos.IdSolicitud.Value <= 0)
+                return (0, "La solicitud indicada no es válida.");
 
             var estadosCaso = await _casoDA.ListarEstadosCaso();
             if (!estadosCaso.Any(e => e.IdEstadoCaso == datos.IdEstadoCaso))
@@ -167,11 +169,13 @@ namespace FundacionPrevencion.BC
                 datos.CedulaEmpleadoAsignado,
                 datos.IdEstadoAsignacion,
                 datos.IdAlerta,
-                DateTime.Now);
+                DateTime.Now,
+                datos.IdSolicitud,
+                datos.IdEstadoSolicitud);
 
             return idCaso > 0
                 ? (idCaso, null)
-                : (0, "No se pudo crear el caso. Verifique que la alerta no tenga ya un caso asociado.");
+                : (0, "No se pudo crear el caso. Verifique que la alerta o la solicitud no tengan ya un caso asociado.");
         }
 
         public async Task<string?> CambiarEstado(
@@ -242,6 +246,11 @@ namespace FundacionPrevencion.BC
     public sealed class CrearCasoDatos
     {
         public int? IdAlerta { get; set; }
+
+        // Si se indica, el caso se vincula con la solicitud y esta pasa a IdEstadoSolicitud.
+        public int? IdSolicitud { get; set; }
+
+        public int? IdEstadoSolicitud { get; set; }
 
         public int CedulaUsuario { get; set; }
 

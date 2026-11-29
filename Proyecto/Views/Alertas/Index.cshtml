@@ -4,6 +4,7 @@
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Alertas";
+    ViewData["PanelActivo"] = "alertas";
 
     string ClaseEstado(string nombre) => nombre switch
     {
@@ -15,10 +16,15 @@
 }
 
 @section Styles {
+    <link rel="stylesheet" href="~/css/panel.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/alertas.css" asp-append-version="true" />
 }
 
-<div class="alertas-page">
+<div class="panel">
+
+    <partial name="_PanelLateral" />
+
+    <div class="alertas-page">
 
     <header class="alertas-encabezado">
         <p class="alertas-eyebrow">Monitoreo y atención</p>
@@ -180,5 +186,7 @@
             </nav>
         }
     }
+
+    </div>
 
 </div>

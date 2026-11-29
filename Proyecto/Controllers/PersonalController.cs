@@ -11,11 +11,19 @@ namespace Proyecto.Controllers;
 [Authorize(Policy = "CuentaPersonal")]
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public class PersonalController(CasoBC casoBC, AlertaBC alertaBC) : Controller
+public class PersonalController(
+    CasoBC casoBC, AlertaBC alertaBC, SolicitudBC solicitudBC) : Controller
 {
     private const int TamanoPagina = 10;
     private const int TamanoPaginaAlertas = 100;
     private const string EstadoAsignacionActiva = "Activa";
+
+    private static readonly string[] EstadosSolicitud =
+    [
+        SolicitudBC.EstadoPendiente,
+        SolicitudBC.EstadoEnAtencion,
+        SolicitudBC.EstadoAtendida
+    ];
 
     private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-ES");
 
@@ -458,4 +466,262 @@ public class PersonalController(CasoBC casoBC, AlertaBC alertaBC) : Controller
         return RedirectToAction(nameof(GestionCasos));
     }
 
+    // ===================== Solicitudes de acompañamiento =====================
+
+    [HttpGet]
+    public async Task<IActionResult> SolicitudesAcompanamiento(
+        int? estado, string? busqueda, DateTime? desde, DateTime? hasta, int pagina = 1)
+    {
+        int? filtroEstado = estado > 0 ? estado : null;
+
+        string? termino = string.IsNullOrWhiteSpace(busqueda) ? null : busqueda.Trim();
+        if (termino is { Length: > 100 })
+            termino = termino[..100];
+
+        if (pagina < 1) pagina = 1;
+
+        var modelo = new GestionSolicitudesViewModel
+        {
+            EstadoSeleccionado = filtroEstado,
+            Busqueda = termino,
+            Desde = desde?.ToString("yyyy-MM-dd"),
+            Hasta = hasta?.ToString("yyyy-MM-dd")
+        };
+
+        try
+        {
+            int total = await solicitudBC.Contar(filtroEstado, termino, desde, hasta);
+            int totalPaginas = Math.Max(
+                1, (int)Math.Ceiling(total / (double)TamanoPagina));
+            if (pagina > totalPaginas) pagina = totalPaginas;
+
+            var solicitudes = await solicitudBC.Listar(
+                filtroEstado, termino, desde, hasta, pagina, TamanoPagina);
+            var totales = await solicitudBC.ContarPorEstado();
+            var estados = await solicitudBC.ObtenerEstados();
+            var sinCaso = await solicitudBC.ListarSinCaso();
+
+            modelo.Pagina = pagina;
+            modelo.TotalPaginas = totalPaginas;
+            modelo.Total = total;
+            modelo.TotalGeneral = totales.Values.Sum();
+            modelo.Solicitudes = solicitudes.Select(MapearFilaSolicitud).ToList();
+            modelo.Estados = estados
+                .Select(e => new SolicitudEstadoViewModel
+                {
+                    IdEstadoSolicitud = e.IdEstadoSolicitud,
+                    Nombre = e.Nombre,
+                    Clave = ClaveEstadoSolicitud(e.Nombre),
+                    Total = totales.GetValueOrDefault(e.IdEstadoSolicitud)
+                })
+                .ToList();
+            modelo.SolicitudesSinCaso = sinCaso
+                .Select(s => new SolicitudSinCasoViewModel
+                {
+                    IdSolicitud = s.IdSolicitud,
+                    Texto = $"SOL-{s.IdSolicitud} · "
+                        + $"{NombreAbreviado(s.CedulaUsuarioNavigation?.CedulaNavigation)} · "
+                        + s.FechaSolicitud.ToString("dd MMM yyyy", Cultura)
+                })
+                .ToList();
+        }
+        catch (Exception)
+        {
+            modelo.ErrorCarga = "No se pudieron cargar las solicitudes. Intente nuevamente.";
+        }
+
+        return View(modelo);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> DetalleSolicitud(int idSolicitud)
+    {
+        try
+        {
+            var solicitud = await solicitudBC.ObtenerDetalle(idSolicitud);
+            if (solicitud is null)
+                return NotFound(new { mensaje = "La solicitud no existe." });
+
+            return Json(MapearDetalleSolicitud(solicitud));
+        }
+        catch (Exception)
+        {
+            return StatusCode(
+                500, new { mensaje = "No se pudo consultar la solicitud." });
+        }
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CambiarEstadoSolicitud(
+        int idSolicitud, int idEstadoSolicitud, string? returnUrl)
+    {
+        try
+        {
+            var (error, aviso) = await solicitudBC.CambiarEstado(
+                idSolicitud, idEstadoSolicitud, CedulaEmpleado);
+
+            if (error is not null)
+            {
+                TempData["Error"] = error;
+            }
+            else
+            {
+                string mensaje = $"El estado de SOL-{idSolicitud} se actualizó correctamente.";
+                TempData["Mensaje"] = aviso is null ? mensaje : $"{mensaje} {aviso}";
+            }
+        }
+        catch (Exception)
+        {
+            TempData["Error"] = "No se pudo completar la operación.";
+        }
+
+        return VolverASolicitudes(returnUrl);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CrearCasoDesdeSolicitud(
+        int idSolicitud, string? returnUrl)
+    {
+        try
+        {
+            var (idCaso, error) = await solicitudBC.CrearCaso(
+                CedulaEmpleado, idSolicitud);
+
+            if (error is not null)
+                TempData["Error"] = error;
+            else
+                TempData["Mensaje"] =
+                    $"Caso CAS-{idCaso} creado desde SOL-{idSolicitud}. La solicitud pasó a «En atención».";
+        }
+        catch (Exception)
+        {
+            TempData["Error"] = "No se pudo completar la operación.";
+        }
+
+        return VolverASolicitudes(returnUrl);
+    }
+
+    private IActionResult VolverASolicitudes(string? returnUrl)
+    {
+        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+            return Redirect(returnUrl);
+
+        return RedirectToAction(nameof(SolicitudesAcompanamiento));
+    }
+
+    private static SolicitudFilaViewModel MapearFilaSolicitud(
+        Solicitudacompanamiento solicitud)
+    {
+        var persona = solicitud.CedulaUsuarioNavigation?.CedulaNavigation;
+        var (caso, asignacion) = CasoDeSolicitud(solicitud);
+        var profesional = asignacion?.CedulaEmpleadoNavigation?.CedulaNavigation;
+        string estado = solicitud.IdEstadoSolicitudNavigation.Nombre;
+
+        return new SolicitudFilaViewModel
+        {
+            IdSolicitud = solicitud.IdSolicitud,
+            Codigo = $"SOL-{solicitud.IdSolicitud}",
+            FechaCorta = solicitud.FechaSolicitud.ToString("dd MMM", Cultura),
+            Fecha = solicitud.FechaSolicitud.ToString("dd MMM yyyy", Cultura),
+            Hora = solicitud.FechaSolicitud.ToString("HH:mm", Cultura),
+            Usuario = NombreAbreviado(persona),
+            Iniciales = Iniciales(persona),
+            CedulaParcial = EnmascararCedula(solicitud.CedulaUsuario),
+            Motivo = Resumir(solicitud.Descripcion, 80),
+            Estado = estado,
+            Clave = ClaveEstadoSolicitud(estado),
+            ClaseEstado = ClaseEstadoSolicitud(estado),
+            CodigoCaso = caso is null ? "" : $"CAS-{caso.IdCaso}",
+            Profesional = profesional is null
+                ? ""
+                : $"{PrimeraLetra(profesional.Nombre)}. {profesional.PrimerApellido}",
+            ProfesionalDesde = asignacion is null
+                ? ""
+                : asignacion.FechaAsignacion.ToString("dd MMM yyyy", Cultura)
+        };
+    }
+
+    private static SolicitudDetalleViewModel MapearDetalleSolicitud(
+        Solicitudacompanamiento solicitud)
+    {
+        var (caso, asignacion) = CasoDeSolicitud(solicitud);
+        string estado = solicitud.IdEstadoSolicitudNavigation.Nombre;
+
+        var acciones = EstadosSolicitud
+            .Where(destino => SolicitudBC.TransicionPermitida(estado, destino))
+            .Select(ClaveEstadoSolicitud)
+            .ToList();
+        if (SolicitudBC.PuedeCrearCaso(estado, caso is not null))
+            acciones.Add("caso");
+
+        return new SolicitudDetalleViewModel
+        {
+            IdSolicitud = solicitud.IdSolicitud,
+            Codigo = $"SOL-{solicitud.IdSolicitud}",
+            Usuario = NombreCompleto(solicitud.CedulaUsuarioNavigation?.CedulaNavigation),
+            Cedula = solicitud.CedulaUsuario.ToString(CultureInfo.InvariantCulture),
+            FechaEnvio = solicitud.FechaSolicitud
+                .ToString("dd 'de' MMMM 'de' yyyy, HH:mm", Cultura),
+            Estado = estado,
+            Clave = ClaveEstadoSolicitud(estado),
+            ClaseEstado = ClaseEstadoSolicitud(estado),
+            Descripcion = solicitud.Descripcion,
+            TieneCaso = caso is not null,
+            CodigoCaso = caso is null ? "" : $"CAS-{caso.IdCaso}",
+            Profesional = NombreCompleto(
+                asignacion?.CedulaEmpleadoNavigation?.CedulaNavigation),
+            AsignadoEl = asignacion is null
+                ? ""
+                : asignacion.FechaAsignacion.ToString("dd MMM yyyy", Cultura),
+            AccionesPermitidas = acciones
+        };
+    }
+
+    // Caso vinculado a la solicitud y su asignación vigente.
+    private static (Caso? Caso, Asignacioncaso? Asignacion) CasoDeSolicitud(
+        Solicitudacompanamiento solicitud)
+    {
+        var caso = solicitud.IdCasos.OrderByDescending(c => c.IdCaso).FirstOrDefault();
+        var asignacion = caso?.Asignacioncasos
+            .OrderByDescending(a => a.IdAsignacion)
+            .FirstOrDefault();
+
+        return (caso, asignacion);
+    }
+
+    private static string NombreCompleto(Persona? persona)
+    {
+        return persona is null
+            ? ""
+            : $"{persona.Nombre} {persona.PrimerApellido} {persona.SegundoApellido}".Trim();
+    }
+
+    private static string Resumir(string texto, int maximo)
+    {
+        string limpio = string.Join(
+            ' ', texto.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
+        return limpio.Length <= maximo ? limpio : limpio[..maximo].TrimEnd() + "…";
+    }
+
+    private static string ClaveEstadoSolicitud(string nombre)
+    {
+        return nombre switch
+        {
+            SolicitudBC.EstadoPendiente => "pendiente",
+            SolicitudBC.EstadoEnAtencion => "en_atencion",
+            SolicitudBC.EstadoAtendida => "atendida",
+            _ => "pendiente"
+        };
+    }
+
+    private static string ClaseEstadoSolicitud(string nombre)
+    {
+        return ClaveEstadoSolicitud(nombre) switch
+        {
+            "en_atencion" => "sa-b-atencion",
+            "atendida" => "sa-b-atendida",
+            _ => "sa-b-pend"
+        };
+    }
 }

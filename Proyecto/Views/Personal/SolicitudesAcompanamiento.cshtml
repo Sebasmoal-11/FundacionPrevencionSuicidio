@@ -1,0 +1,379 @@
+@model Proyecto.ViewModels.GestionSolicitudesViewModel
+
+@*
+    Gestión de solicitudes de acompañamiento.
+    Los datos, filtros y paginación los resuelve el servidor (PersonalController).
+    El detalle se consulta por fetch y las acciones se envían por POST con antiforgery.
+*@
+
+@{
+    ViewData["Title"] = "Gestión de solicitudes de acompañamiento";
+    ViewData["PanelActivo"] = "solicitudes";
+
+    int Total(string clave) => Model.Estados.FirstOrDefault(e => e.Clave == clave)?.Total ?? 0;
+    int IdEstado(string clave) => Model.Estados.FirstOrDefault(e => e.Clave == clave)?.IdEstadoSolicitud ?? 0;
+
+    int pendientes = Total("pendiente");
+    int enAtencion = Total("en_atencion");
+    int atendidas = Total("atendida");
+
+    string? mensajeExito = TempData["Mensaje"] as string;
+    string? mensajeError = Model.ErrorCarga ?? TempData["Error"] as string;
+
+    string nombreUsuario = User.Identity?.Name ?? "";
+    string inicialUsuario = nombreUsuario.Length > 0 ? nombreUsuario[..1].ToUpperInvariant() : "P";
+
+    string UrlPagina(int pagina) => Url.Action("SolicitudesAcompanamiento", "Personal", new
+    {
+        estado = Model.EstadoSeleccionado,
+        busqueda = Model.Busqueda,
+        desde = Model.Desde,
+        hasta = Model.Hasta,
+        pagina
+    })!;
+
+    int primeraPagina = Math.Max(1, Model.Pagina - 2);
+    int ultimaPagina = Math.Min(Model.TotalPaginas, Model.Pagina + 2);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/panel.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/solicitudes-acompanamiento.css" asp-append-version="true" />
+}
+
+<div class="sa-page panel"
+     data-url-detalle="@Url.Action("DetalleSolicitud", "Personal")"
+     data-url-estado="@Url.Action("CambiarEstadoSolicitud", "Personal")"
+     data-url-caso="@Url.Action("CrearCasoDesdeSolicitud", "Personal")">
+
+    <partial name="_PanelLateral" />
+
+    <!-- ==================== CONTENIDO ==================== -->
+    <section class="sa-contenido">
+
+                <a class="sa-back" asp-controller="Acceso" asp-action="Personal">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+                    Volver al panel
+                </a>
+
+                <div class="d-flex flex-column flex-md-row align-items-md-start gap-3 mb-4 sa-head">
+                    <div class="flex-grow-1">
+                        <h1>Solicitudes de acompañamiento</h1>
+                        <p>Consulta y atiende las solicitudes realizadas por las personas usuarias. Prioriza las pendientes, da seguimiento a las que están en atención y gestiona la creación de casos cuando corresponda.</p>
+                    </div>
+                    <button type="button" class="sa-btn sa-btn-outline flex-shrink-0" data-sa-abrir-confirm="caso" data-solicitud-id="">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg>
+                        Crear caso desde solicitud
+                    </button>
+                </div>
+
+                <!-- Mensajes -->
+                <div id="saAlertaExito" class="sa-alert sa-alert-success @(mensajeExito is null ? "d-none" : "")" role="alert">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" /></svg>
+                    <div class="sa-alert-body"><strong>Operación realizada</strong><span class="sa-alert-msg">@mensajeExito</span></div>
+                    <button type="button" class="sa-alert-close" aria-label="Cerrar">✕</button>
+                </div>
+                <div id="saAlertaError" class="sa-alert sa-alert-error @(mensajeError is null ? "d-none" : "")" role="alert">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+                    <div class="sa-alert-body"><strong>Error</strong><span class="sa-alert-msg">@mensajeError</span></div>
+                    <button type="button" class="sa-alert-close" aria-label="Cerrar">✕</button>
+                </div>
+
+                <!-- Tarjetas de resumen -->
+                <section class="row g-3 mb-4">
+                    <div class="col-6 col-xl-3">
+                        <div class="sa-card sa-stat">
+                            <span class="dot sa-dot-purple"></span>
+                            <div>
+                                <div class="v">@Model.TotalGeneral</div><div class="l">Total de solicitudes</div>
+                                <div class="s">Histórico del módulo</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="sa-card sa-stat">
+                            <span class="dot sa-dot-amber"></span>
+                            <div>
+                                <div class="v">@pendientes</div><div class="l">Pendientes</div>
+                                <div class="s">Requieren revisión</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="sa-card sa-stat">
+                            <span class="dot sa-dot-gray"></span>
+                            <div>
+                                <div class="v">@enAtencion</div><div class="l">En atención</div>
+                                <div class="s">Bajo seguimiento</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="sa-card sa-stat">
+                            <span class="dot sa-dot-green"></span>
+                            <div>
+                                <div class="v">@atendidas</div><div class="l">Atendidas</div>
+                                <div class="s">Cerradas correctamente</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Filtros -->
+                <section class="sa-card sa-filters mb-3">
+                    <div class="sa-chips" role="group" aria-label="Filtro rápido por estado">
+                        <span class="lbl">Estado</span>
+                        <button type="button" class="sa-chip @(Model.EstadoSeleccionado is null ? "on" : "")" data-estado="">Todos <b>@Model.TotalGeneral</b></button>
+                        @foreach (var e in Model.Estados)
+                        {
+                            <button type="button" class="sa-chip @(Model.EstadoSeleccionado == e.IdEstadoSolicitud ? "on" : "")" data-estado="@e.IdEstadoSolicitud">@e.Nombre <b>@e.Total</b></button>
+                        }
+                    </div>
+                    <div class="row g-3 align-items-end">
+                        <div class="col-12 col-md-4 sa-field sa-search">
+                            <label for="saBusqueda">Nombre o identificador</label>
+                            <svg class="sa-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+                            <input id="saBusqueda" type="search" class="sa-control" maxlength="100" placeholder="Nombre, cédula o SOL-1007" autocomplete="off" value="@Model.Busqueda">
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2 sa-field">
+                            <label for="saFechaDesde">Desde</label>
+                            <input id="saFechaDesde" type="date" class="sa-control" value="@Model.Desde">
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2 sa-field">
+                            <label for="saFechaHasta">Hasta</label>
+                            <input id="saFechaHasta" type="date" class="sa-control" value="@Model.Hasta">
+                        </div>
+                        <div class="col-12 col-md-2 sa-field">
+                            <label for="saFiltroEstado">Estado</label>
+                            <select id="saFiltroEstado" class="sa-control">
+                                <option value="">Todos los estados</option>
+                                @foreach (var e in Model.Estados)
+                                {
+                                    <option value="@e.IdEstadoSolicitud" selected="@(Model.EstadoSeleccionado == e.IdEstadoSolicitud)">@e.Nombre</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-4 col-xl d-flex justify-content-md-end gap-3">
+                            <button id="saBtnLimpiar" type="button" class="sa-btn sa-btn-ghost">Limpiar filtros</button>
+                            <span class="sa-results align-self-center"><b>@Model.Total</b> @(Model.Total == 1 ? "solicitud encontrada" : "solicitudes encontradas")</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tabla de solicitudes -->
+                <section class="sa-card sa-table-wrap">
+                    <div class="table-responsive">
+                        <table class="table sa-table" id="saTablaSolicitudes">
+                            <thead>
+                                <tr>
+                                    <th>Solicitud</th>
+                                    <th>Usuario</th>
+                                    <th>Fecha</th>
+                                    <th>Motivo</th>
+                                    <th>Estado</th>
+                                    <th>Profesional</th>
+                                    <th class="text-end">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var s in Model.Solicitudes)
+                                {
+                                    <tr class="sa-row" data-id="@s.IdSolicitud" data-estado="@s.Clave">
+                                        <td data-label="Solicitud">
+                                            <div class="sa-id">@s.Codigo</div>
+                                            <div class="sa-sub">Enviada @s.FechaCorta</div>
+                                            @if (s.CodigoCaso.Length > 0)
+                                            {
+                                                <div class="sa-sub" style="color:var(--sa-primary);font-weight:600">Caso asociado: @s.CodigoCaso</div>
+                                            }
+                                        </td>
+                                        <td data-label="Usuario">
+                                            <div class="sa-user">
+                                                <div class="sa-avatar sm">@s.Iniciales</div>
+                                                <div><div class="nm">@s.Usuario</div><div class="cc">@s.CedulaParcial</div></div>
+                                            </div>
+                                        </td>
+                                        <td data-label="Fecha">
+                                            <span>@s.Fecha</span>
+                                            <span class="sa-sub d-block">@s.Hora</span>
+                                        </td>
+                                        <td data-label="Motivo"><span class="sa-desc" title="@s.Motivo">@s.Motivo</span></td>
+                                        <td data-label="Estado">
+                                            <span class="sa-badge @s.ClaseEstado"><span class="b-dot"></span>@s.Estado</span>
+                                        </td>
+                                        <td data-label="Profesional">
+                                            @if (s.Profesional.Length == 0)
+                                            {
+                                                <span class="sa-sub">Sin asignar</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="sa-assign">@s.Profesional<span class="sub">desde @s.ProfesionalDesde</span></span>
+                                            }
+                                        </td>
+                                        <td data-label="Acciones" class="sa-td-actions">
+                                            <div class="sa-actions">
+                                                <button type="button" class="sa-text-btn" data-sa-ver-detalle>Detalle</button>
+                                                @if (s.Clave == "pendiente")
+                                                {
+                                                    <button type="button" class="sa-text-btn" data-sa-abrir-confirm="en_atencion" data-solicitud-id="@s.IdSolicitud">Atender</button>
+                                                }
+                                                @if (s.Clave == "en_atencion")
+                                                {
+                                                    <button type="button" class="sa-icon-btn" title="Marcar como atendida" data-sa-abrir-confirm="atendida" data-solicitud-id="@s.IdSolicitud">
+                                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+                                                    </button>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Estado vacío -->
+                    @if (Model.Solicitudes.Count == 0 && Model.ErrorCarga is null)
+                    {
+                        <div class="sa-empty">
+                            <div class="icon">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+                            </div>
+                            @if (Model.TotalGeneral == 0)
+                            {
+                                <h3>Aún no hay solicitudes registradas</h3>
+                                <p>Cuando las personas usuarias envíen solicitudes de acompañamiento, aparecerán aquí.</p>
+                            }
+                            else
+                            {
+                                <h3>No hay solicitudes que coincidan</h3>
+                                <p>No se encontraron solicitudes con los filtros aplicados. Intenta ajustar la búsqueda, el estado o el rango de fechas.</p>
+                            }
+                        </div>
+                    }
+
+                    <div class="sa-foot">
+                        <span class="info">Mostrando @Model.Solicitudes.Count de @Model.Total solicitudes</span>
+                        <nav aria-label="Paginación">
+                            <ul class="pagination">
+                                <li class="page-item @(Model.Pagina <= 1 ? "disabled" : "")"><a class="page-link" href="@UrlPagina(Model.Pagina - 1)">‹</a></li>
+                                @for (int p = primeraPagina; p <= ultimaPagina; p++)
+                                {
+                                    <li class="page-item @(p == Model.Pagina ? "active" : "")"><a class="page-link" href="@UrlPagina(p)">@p</a></li>
+                                }
+                                <li class="page-item @(Model.Pagina >= Model.TotalPaginas ? "disabled" : "")"><a class="page-link" href="@UrlPagina(Model.Pagina + 1)">›</a></li>
+                            </ul>
+                        </nav>
+                    </div>
+                </section>
+
+    </section>
+</div>
+
+<!-- ==================== MODAL: DETALLE DE SOLICITUD ==================== -->
+<div class="modal fade sa-modal" id="saModalDetalle" tabindex="-1" aria-labelledby="saModalDetalleTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <div class="sa-id" id="dId">SOL-0000</div>
+                    <h2 class="modal-title" id="saModalDetalleTitulo">Detalle de la solicitud</h2>
+                    <div class="mt-2" id="dEstadoBadge"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+
+                <section class="sa-sec">
+                    <div class="sa-sec-t">Información del usuario</div>
+                    <div class="sa-kv">
+                        <div><div class="k">Nombre</div><div class="val" id="dNombre">—</div></div>
+                        <div><div class="k">Identificador</div><div class="val" id="dIdentificador">—</div></div>
+                        <div><div class="k">Fecha de envío</div><div class="val" id="dFechaEnvio">—</div></div>
+                        <div><div class="k">Estado actual</div><div class="val" id="dEstadoTexto">—</div></div>
+                    </div>
+                </section>
+
+                <section class="sa-sec">
+                    <div class="sa-sec-t">Descripción de la solicitud</div>
+                    <div class="sa-desc-box" id="dDescripcion">—</div>
+                </section>
+
+                <section class="sa-sec">
+                    <div class="sa-sec-t">Información de atención</div>
+                    <div class="sa-att-box" id="saAttBox">
+                        <div class="ab-head">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4f3765" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>
+                            <span style="font-weight:700;font-size:13.5px;color:var(--sa-primary)">Atención</span>
+                        </div>
+                        <div id="dAttInfo"></div>
+                    </div>
+                </section>
+
+                <section class="sa-sec">
+                    <div class="sa-sec-t">Cambiar estado</div>
+                    <div class="sa-state-actions">
+                        <button type="button" class="sa-btn sa-btn-outline" data-sa-accion="pendiente" data-sa-abrir-confirm="pendiente">Marcar como pendiente</button>
+                        <button type="button" class="sa-btn sa-btn-outline" data-sa-accion="en_atencion" data-sa-abrir-confirm="en_atencion">Marcar en atención</button>
+                        <button type="button" class="sa-btn sa-btn-outline" data-sa-accion="atendida" data-sa-abrir-confirm="atendida">Marcar como atendida</button>
+                        <button type="button" class="sa-btn sa-btn-primary" data-sa-accion="caso" data-sa-abrir-confirm="caso">Crear caso asociado</button>
+                    </div>
+                </section>
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="sa-btn sa-btn-ghost" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="sa-btn sa-btn-primary d-none" id="dBtnAtender" data-sa-abrir-confirm="en_atencion" data-solicitud-id="">Atender ahora</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL: CONFIRMACIÓN ==================== -->
+<div class="modal fade sa-modal" id="saModalConfirmar" tabindex="-1" aria-labelledby="saConfirmTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="saConfirmTitulo">Confirmar acción</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:14px;color:var(--sa-text)">¿Deseas continuar con esta acción?</p>
+                <div class="sa-note mt-3"><span id="saConfirmMensaje">—</span></div>
+                <div id="saSelectorSolicitud" class="sa-field mt-3 d-none">
+                    <label for="saSelectSolicitud">Solicitud sin caso asociado</label>
+                    <select id="saSelectSolicitud" class="sa-control">
+                        @if (Model.SolicitudesSinCaso.Count == 0)
+                        {
+                            <option value="">No hay solicitudes disponibles</option>
+                        }
+                        @foreach (var s in Model.SolicitudesSinCaso)
+                        {
+                            <option value="@s.IdSolicitud">@s.Texto</option>
+                        }
+                    </select>
+                </div>
+                <p class="sa-sub mt-3 mb-0" id="saConfirmLinea">Solicitud: <span class="sa-id" id="saConfirmSolicitud">—</span></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="sa-btn sa-btn-ghost" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="sa-btn sa-btn-primary" id="saConfirmAceptar">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formulario oculto: lo completa y envía el JavaScript al confirmar -->
+<form id="saFormAccion" method="post" class="d-none"
+      data-estado-id-pendiente="@IdEstado("pendiente")"
+      data-estado-id-en_atencion="@IdEstado("en_atencion")"
+      data-estado-id-atendida="@IdEstado("atendida")">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="idSolicitud" />
+    <input type="hidden" name="idEstadoSolicitud" />
+    <input type="hidden" name="returnUrl" />
+</form>
+
+@section Scripts {
+    <script src="~/js/solicitudes-acompanamiento.js" asp-append-version="true"></script>
+}

@@ -12,6 +12,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddChatbotServices();
 builder.Services.AddAlertaServices();
 builder.Services.AddCasoServices();
+builder.Services.AddSolicitudServices();
 builder.Services.AddScoped<Cuentas>();
 builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 builder.Services.AddRateLimiter(options =>
