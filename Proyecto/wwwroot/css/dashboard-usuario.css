@@ -1,0 +1,268 @@
+﻿/* Dashboard del usuario */
+
+.dashboard {
+    --tinta: #26243c;
+    --superficie: #fffdf8;
+    --acento: #4f3765;
+    --acento-suave: #f0e4ef;
+    --borde: #ded5ca;
+    --tenue: #655c6d;
+    display: grid;
+    gap: 1.25rem;
+    width: min(62rem, 100%);
+    margin: 0 auto;
+    /* Deja espacio para que el botón flotante del chatbot no tape contenido. */
+    padding: clamp(1rem, 3vw, 2rem) 0 5.5rem;
+    color: var(--tinta);
+}
+
+/* Bienvenida */
+
+.dashboard-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(1.75rem, 6vw, 3.5rem);
+    border-radius: 1.65rem;
+    color: #fff;
+    background: radial-gradient(ellipse at 5% 0%, #715383, #392b52 72%);
+}
+
+    .dashboard-hero::before,
+    .dashboard-hero::after {
+        content: "";
+        position: absolute;
+        top: -14rem;
+        right: -10rem;
+        width: 34rem;
+        aspect-ratio: 1;
+        border: 1px solid #f0d6dd44;
+        border-radius: 50%;
+        z-index: -1;
+    }
+
+    .dashboard-hero::after {
+        width: 44rem;
+        top: -19rem;
+        right: -15rem;
+    }
+
+.dashboard-hero-contenido {
+    max-width: 36rem;
+}
+
+.dashboard-eyebrow {
+    margin: 0 0 .6rem;
+    color: #eacedc;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.dashboard-hero h1 {
+    margin: 0 0 1rem;
+    color: #fff;
+    font-family: Georgia, serif;
+    font-size: clamp(2.4rem, 7vw, 4.25rem);
+    font-weight: 500;
+    letter-spacing: -.04em;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-bienvenida {
+    margin: 0;
+    color: #f3e8f0;
+    font-size: clamp(1.05rem, 2.4vw, 1.25rem);
+    line-height: 1.6;
+}
+
+/* Motivo decorativo discreto (mismo de la pantalla de ingreso) */
+
+.dashboard-hero-arte {
+    position: absolute;
+    top: 50%;
+    right: clamp(1rem, 6vw, 4rem);
+    width: 9rem;
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+    z-index: -1;
+    opacity: .9;
+}
+
+    .dashboard-hero-arte::before,
+    .dashboard-hero-arte::after {
+        content: "";
+        position: absolute;
+        top: 7%;
+        width: 61%;
+        height: 86%;
+        border-radius: 50% 50% 50% 8%;
+        transform: rotate(24deg);
+    }
+
+    .dashboard-hero-arte::before {
+        left: 8%;
+        background: linear-gradient(155deg, #eacedc, #ab83ac);
+    }
+
+    .dashboard-hero-arte::after {
+        right: 8%;
+        background: linear-gradient(145deg, #f7e2cd, #d8a0a0);
+        transform: rotate(204deg);
+        mix-blend-mode: screen;
+    }
+
+/* Mensaje del día */
+
+.dashboard-frase {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.4rem 1.5rem;
+    border: 1px solid var(--borde);
+    border-left: .35rem solid #ab83ac;
+    border-radius: 1.15rem;
+    background: linear-gradient(135deg, #fffdf8, #f9eef0);
+    box-shadow: 0 .35rem 1.2rem rgb(38 36 60 / 6%);
+}
+
+    .dashboard-frase[hidden] {
+        display: none;
+    }
+
+.dashboard-frase-icono {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--acento-suave);
+    color: var(--acento);
+}
+
+.dashboard-frase-etiqueta {
+    margin: 0 0 .35rem;
+    color: var(--tenue);
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.dashboard-frase-texto {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: clamp(1.1rem, 2.6vw, 1.35rem);
+    line-height: 1.55;
+}
+
+/* Accesos */
+
+.dashboard-accesos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.dashboard-acceso {
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+    padding: 1.2rem;
+    border: 1px solid var(--borde);
+    border-radius: 1.1rem;
+    background: var(--superficie);
+    box-shadow: 0 .3rem 1rem rgb(38 36 60 / 4%);
+    color: var(--tinta);
+    text-decoration: none;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+
+    .dashboard-acceso:hover {
+        transform: translateY(-2px);
+        border-color: var(--acento);
+        box-shadow: 0 .5rem 1.4rem rgb(38 36 60 / 10%);
+    }
+
+.dashboard-acceso-icono {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: .8rem;
+    background: var(--acento-suave);
+    color: var(--acento);
+}
+
+.dashboard-acceso strong {
+    display: block;
+    margin-bottom: .2rem;
+    font-size: 1.02rem;
+}
+
+.dashboard-acceso small {
+    display: block;
+    color: var(--tenue);
+    font-size: .85rem;
+    line-height: 1.45;
+}
+
+/* Datos de la cuenta */
+
+.dashboard-cuenta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 2rem;
+    margin: 0;
+    padding: .9rem 1.2rem;
+    border: 1px solid var(--borde);
+    border-radius: .9rem;
+    background: var(--superficie);
+    font-size: .85rem;
+}
+
+    .dashboard-cuenta div {
+        display: flex;
+        gap: .5rem;
+    }
+
+    .dashboard-cuenta dt {
+        color: var(--tenue);
+        font-weight: 600;
+    }
+
+    .dashboard-cuenta dd {
+        margin: 0;
+    }
+
+/* Responsive */
+
+@media (max-width: 860px) {
+    .dashboard-hero-arte {
+        display: none;
+    }
+}
+
+@media (max-width: 700px) {
+    .dashboard-accesos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-frase {
+        padding: 1.1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-acceso {
+        transition: none;
+    }
+
+        .dashboard-acceso:hover {
+            transform: none;
+        }
+}

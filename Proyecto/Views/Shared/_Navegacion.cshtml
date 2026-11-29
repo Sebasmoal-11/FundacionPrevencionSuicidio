@@ -25,11 +25,15 @@
             {
                 <a asp-controller="ChatbotWeb" asp-action="Index"
                    aria-current="@(controlador == "ChatbotWeb" ? "page" : null)">Chatbot</a>
+                <a asp-controller="Acompanamiento" asp-action="Index"
+                   aria-current="@(controlador == "Acompanamiento" ? "page" : null)">Citas</a>
+
             }
         }
         else
         {
-            <a asp-controller="Acceso" asp-action="Ingreso">Inicio</a>
+            <a asp-controller="Acceso" asp-action="Ingreso"
+                aria-current="@(controlador == "Acceso" && accion == "Ingreso" ? "page" : null)">Inicio</a>
         }
         @if (autenticado)
         {

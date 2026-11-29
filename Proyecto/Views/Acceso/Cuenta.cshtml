@@ -1,20 +1,85 @@
+@using System.Globalization
 @using System.Security.Claims
 @using Proyecto.Autenticacion
 @{
     Layout = "_Layout";
     bool empleado = User.IsInRole(Cuentas.Personal);
-}
-<h1>@ViewData["Title"]</h1>
-<p>Hola, @User.Identity?.Name.</p>
-<dl>
-    <dt>Tipo de cuenta</dt>
-    <dd>@(empleado ? "Personal de la fundación" : "Usuario")</dd>
-    @if (empleado)
+
+    // Mismo origen del nombre que antes: User.Identity.Name. Se toma solo el primer nombre.
+    var cultura = CultureInfo.GetCultureInfo("es-CR");
+    string nombre = (User.Identity?.Name ?? "")
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .FirstOrDefault() ?? "";
+    if (nombre.Length > 0)
     {
-        <dt>Roles</dt>
-        <dd>@string.Join(", ", User.FindAll(ClaimTypes.Role).Select(r => r.Value))</dd>
+        nombre = cultura.TextInfo.ToTitleCase(nombre.ToLower(cultura));
     }
-</dl>
+    string saludo = nombre.Length > 0 ? $"¡Hola, {nombre}!" : "¡Hola!";
+}
+
+
+    <link rel="stylesheet" href="~/css/dashboard-usuario.css" asp-append-version="true" />
+
+
+<div class="dashboard">
+
+    <section class="dashboard-hero" aria-labelledby="tituloSaludo">
+        <span class="dashboard-hero-arte" aria-hidden="true"></span>
+        <div class="dashboard-hero-contenido">
+            <p class="dashboard-eyebrow">Tu espacio</p>
+            <h1 id="tituloSaludo">@saludo</h1>
+            <p class="dashboard-bienvenida">
+                Te damos la bienvenida a este espacio. No tienes que tener todas las
+                respuestas hoy, basta con dar un paso a la vez.
+            </p>
+        </div>
+    </section>
+
+    <section class="dashboard-frase" id="tarjetaFrase" aria-label="Mensaje del día" hidden>
+        <span class="dashboard-frase-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21s-7.5-4.9-10-9.3C.5 8.7 2.6 5 6.2 5c2.1 0 3.9 1.1 5.8 3.3C13.9 6.1 15.7 5 17.8 5c3.6 0 5.7 3.7 4.2 6.7C19.5 16.1 12 21 12 21Z" />
+            </svg>
+        </span>
+        <div>
+            <p class="dashboard-frase-etiqueta">Un mensaje para hoy</p>
+            <p class="dashboard-frase-texto" id="fraseDelDia"></p>
+        </div>
+    </section>
+
+    <section class="dashboard-accesos" aria-label="Accesos">
+        <a class="dashboard-acceso" asp-controller="ChatbotWeb" asp-action="Index">
+            <span class="dashboard-acceso-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
+                </svg>
+            </span>
+            <span>
+                <strong>Conversar con el asistente</strong>
+                <small>Un espacio de confianza para hablar de lo que sientes.</small>
+            </span>
+        </a>
+
+        <a class="dashboard-acceso" asp-controller="Acompanamiento" asp-action="Index">
+            <span class="dashboard-acceso-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <circle cx="12" cy="12" r="3.5" />
+                    <path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9" />
+                </svg>
+            </span>
+            <span>
+                <strong>Solicitar acompañamiento</strong>
+                <small>Pide apoyo al equipo de la Fundación y consulta tus solicitudes.</small>
+            </span>
+        </a>
+    </section>
+
+</div>
+
 @if (!empleado)
 {
     <a class="chatbot-flotante" asp-controller="ChatbotWeb" asp-action="Index">
@@ -22,3 +87,54 @@
         Abrir chatbot
     </a>
 }
+
+<script>
+    (function () {
+        // Para cambiar o agregar mensajes, edita solo esta lista.
+        const frases = [
+            "No tienes que resolverlo todo hoy. A veces, avanzar significa simplemente dar el siguiente paso.",
+            "Tu historia no termina en los momentos difíciles que estás atravesando.",
+            "Está bien descansar. No necesitas demostrar tu fortaleza todo el tiempo.",
+            "Pedir ayuda también es una forma de valentía.",
+            "No estás obligado a tener todas las respuestas. Puedes tomarte tu tiempo.",
+            "Incluso en los días más difíciles, mereces recibir cariño, respeto y apoyo.",
+            "Un pequeño paso también es progreso, aunque hoy no puedas verlo.",
+            "No tienes que enfrentar todo lo que sientes en soledad.",
+            "Tu valor como persona no depende de lo que logres ni de lo que puedas hacer hoy.",
+            "Date la misma paciencia y comprensión que le ofrecerías a alguien que quieres.",
+            "Está bien si hoy solamente puedes hacer lo necesario para cuidarte.",
+            "No hay una manera perfecta de atravesar un momento difícil. Cada persona tiene su propio camino.",
+            "Hablar de lo que sientes puede ser el comienzo de encontrar un poco de alivio.",
+            "Tu presencia importa, incluso cuando te cuesta reconocerlo.",
+            "No tienes que ser fuerte todo el tiempo. También puedes permitirte recibir apoyo.",
+            "Los días difíciles no disminuyen el valor de tu vida.",
+            "Puedes empezar de nuevo tantas veces como necesites. No tienes que hacerlo todo de una vez.",
+            "Mereces un espacio donde puedas expresarte sin miedo a ser juzgado.",
+            "A veces, el paso más importante es permitirte decir: necesito ayuda.",
+            "Lo que sientes merece ser escuchado, no ignorado.",
+            "No te compares con el camino de otras personas. Tu proceso también merece tiempo.",
+            "Hoy puede ser suficiente con respirar, descansar y buscar compañía.",
+            "No tienes que encontrar las palabras perfectas para pedir que alguien esté contigo.",
+            "Hay personas dispuestas a escucharte. No tengas miedo de acercarte y buscar apoyo.",
+            "Tu pasado no define todo lo que puedes llegar a vivir.",
+            "Trátate con amabilidad, especialmente en esos días en los que todo parece más difícil.",
+            "No estás fallando por sentirte cansado. Estás atravesando algo y mereces apoyo.",
+            "Permítete avanzar a tu propio ritmo. No tienes que apresurar tu proceso.",
+            "Tu vida merece cuidado, acompañamiento y oportunidades para encontrar alivio.",
+            "No tienes que atravesar este momento en soledad. Buscar compañía puede hacer la diferencia."
+        ];
+
+        // Un número de día según la fecha local: la frase es la misma todo el día,
+        // cambia a medianoche y recorre las 30 en orden.
+        const hoy = new Date();
+        const dia = Math.floor(
+            Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()) / 86400000);
+
+        const texto = document.getElementById("fraseDelDia");
+        const tarjeta = document.getElementById("tarjetaFrase");
+        if (texto && tarjeta && frases.length > 0) {
+            texto.textContent = frases[dia % frases.length];
+            tarjeta.hidden = false;
+        }
+    })();
+</script>
