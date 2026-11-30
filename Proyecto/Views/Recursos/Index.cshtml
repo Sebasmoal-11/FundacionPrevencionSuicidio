@@ -1,0 +1,103 @@
+@{
+    ViewData["Title"] = "Recursos de ayuda";
+    var grupos = new[]
+    {
+        new
+        {
+            Id = "atencion-psicologica",
+            Titulo = "Atención psicológica",
+            Servicios = new[]
+            {
+                ("Centro de Atención Psicológica de la UCR", "Atención psicológica universitaria.", new[] { ("2511-5776", "+50625115776") }),
+                ("Universidad Hispanoamericana", "Atención psicológica comunitaria y terapia breve.", new[] { ("2256-8197, ext. 2214", "+50622568197;ext=2214"), ("2261-6061, ext. 373", "+50622616061;ext=373") }),
+                ("Universidad Latina", "Servicios comunitarios de psicología.", new[] { ("2277-8234", "+50622778234"), ("2277-8188", "+50622778188") }),
+                ("Universidad Católica", "Consultas de psicología. La guía indica que las citas se coordinan por WhatsApp.", new[] { ("6256-6666", "https://wa.me/50662566666") })
+            }
+        },
+        new
+        {
+            Id = "grupos-de-apoyo",
+            Titulo = "Grupos de apoyo y acompañamiento",
+            Servicios = new[]
+            {
+                ("Asociación Mar y Cielo", "Grupos para personas en duelo por suicidio y atención psicológica.", new[] { ("8963-0644", "+50689630644") }),
+                ("Asociación Mi Nueva Aurora", "Acompañamiento a personas en duelo por suicidio.", new[] { ("8899-9625", "+50688999625") }),
+                ("Fundación AMY", "Programas de sensibilización y acceso a atención psicológica.", new[] { ("8428-5211", "+50684285211") }),
+                ("Fundación Rescatando Vidas", "Programas de prevención y atención psicológica para niños, adolescentes y jóvenes.", new[] { ("8715-0551", "+50687150551") }),
+                ("Asociación Costarricense para la Prevención del Suicidio", "Capacitación, investigación y sensibilización.", new[] { ("4081-9326", "+50640819326") }),
+                ("Instituto WEM", "Grupos de apoyo y atención psicológica para hombres.", new[] { ("2225-7511", "+50622257511"), ("2234-2730", "+50622342730") }),
+                ("Asociación Costarricense de Trastornos Anímicos Recurrentes", "Grupos de ayuda, orientación y actividades educativas sobre trastornos del estado de ánimo.", new[] { ("2233-7869", "+50622337869") })
+            }
+        },
+        new
+        {
+            Id = "servicios-hospitalarios",
+            Titulo = "Servicios hospitalarios",
+            Servicios = new[]
+            {
+                ("Hospital Nacional Psiquiátrico Manuel Antonio Chapuí y Torres", "Hospital de la CCSS en Pavas.", new[] { ("2242-6300", "+50622426300"), ("2290-2597", "+50622902597"), ("2231-6269", "+50622316269") }),
+                ("Hospital Psiquiátrico Roberto Chacón Paut", "Hospital de la CCSS en La Unión, Cartago.", new[] { ("2216-6400", "+50622166400"), ("2216-6402", "+50622166402"), ("2216-6438", "+50622166438"), ("2216-6422", "+50622166422"), ("2216-6405", "+50622166405") })
+            }
+        }
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/recursos.css" asp-append-version="true" />
+}
+
+<div class="recursos">
+    <div class="recursos-portada">
+        <h1>Recursos de ayuda</h1>
+        <p>Encuentra opciones de atención psicológica y acompañamiento en Costa Rica.</p>
+    </div>
+
+    <section class="recursos-inmediatos" aria-labelledby="ayuda-inmediata">
+        <h2 id="ayuda-inmediata">Si necesitas ayuda ahora</h2>
+        <div class="recursos-inmediatos-tarjetas">
+            <partial name="_ContactosDeAyuda" />
+        </div>
+    </section>
+
+    <section class="recursos-directorio" aria-labelledby="directorio-titulo">
+        <h2 id="directorio-titulo">Directorio de servicios de salud mental</h2>
+        <nav class="recursos-categorias" aria-label="Categorías del directorio">
+            @foreach (var grupo in grupos)
+            {
+                <a href="#@grupo.Id">@grupo.Titulo</a>
+            }
+        </nav>
+        <p class="recursos-fuente">Contactos publicados en septiembre de 2024. Confirma los horarios, costos y disponibilidad con cada servicio. <a href="https://delfino.cr/2024/09/prevencion-del-suicidio-guia-de-servicios-accesibles-para-el-cuidado-de-la-salud-mental">Consultar la guía de Delfino.cr</a>.</p>
+        <div>
+            @foreach (var grupo in grupos)
+            {
+                <section class="recursos-grupo" aria-labelledby="@grupo.Id">
+                    <h3 id="@grupo.Id">@grupo.Titulo</h3>
+                    <ul>
+                        @foreach (var (nombre, descripcion, telefonos) in grupo.Servicios)
+                        {
+                            <li>
+                                <h4>@nombre</h4>
+                                <p>@descripcion</p>
+                                <div class="recursos-telefonos">
+                                    @foreach (var (numero, destino) in telefonos)
+                                    {
+                                        var whatsapp = destino.StartsWith("https://", StringComparison.Ordinal);
+                                        <a href="@(whatsapp ? destino : "tel:" + destino)"
+                                           aria-label="@(whatsapp ? $"WhatsApp de {nombre}, {numero}" : $"Llamar a {nombre}, {numero}")">@(whatsapp ? $"WhatsApp {numero}" : numero)</a>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+        </div>
+    </section>
+</div>
+
+@section Footer {
+    <footer class="recursos-pie">
+        &copy; @DateTime.Today.Year Fundación para la Prevención del Suicidio
+    </footer>
+}

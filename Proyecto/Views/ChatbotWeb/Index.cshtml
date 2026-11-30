@@ -103,6 +103,7 @@
                 <div class="chat-disclaimer">
                     Este asistente brinda orientación y acompañamiento.
                     No sustituye la atención profesional.
+                    <a asp-controller="Recursos" asp-action="Index">Recursos de ayuda en Costa Rica</a>
                     @if (visitante)
                     {
                         <p class="mb-0 mt-1">
@@ -119,6 +120,13 @@
 
     </div>
 </div>
+
+<template id="chatbot-recursos-inmediatos">
+    <aside class="chat-recursos" role="status">
+        <h2>Busca ayuda humana ahora</h2>
+        <partial name="_ContactosDeAyuda" />
+    </aside>
+</template>
 
 @section Footer {
     <footer class="chat-footer">

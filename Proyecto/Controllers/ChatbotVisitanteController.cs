@@ -11,7 +11,8 @@ namespace Proyecto.Controllers;
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("Chatbot/visitante")]
-public sealed class ChatbotVisitanteController(GeminiService gemini, ILogger<ChatbotVisitanteController> logger) : ControllerBase
+public sealed class ChatbotVisitanteController(
+    GeminiService gemini, AnalisisRiesgoService analisis, ILogger<ChatbotVisitanteController> logger) : ControllerBase
 {
     private const int LimiteMensaje = 1000;
     private const int LimiteRespuesta = 1800;
@@ -45,14 +46,37 @@ public sealed class ChatbotVisitanteController(GeminiService gemini, ILogger<Cha
 
         using var espera = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         espera.CancelAfter(TimeSpan.FromSeconds(25));
+        var evaluarRiesgo = DetectarPeligroInmediato(mensaje, espera.Token);
         try
         {
-            return Ok(new { respuesta = await gemini.EnviarMensaje(historial, espera.Token, usarModeloRapido: true) });
+            var enviar = gemini.EnviarMensaje(historial, espera.Token, usarModeloRapido: true);
+            return Ok(new { respuesta = await enviar, mostrarRecursos = await evaluarRiesgo });
         }
         catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or TaskCanceledException)
         {
             logger.LogWarning("El servicio de orientación para visitantes falló. Tipo: {TipoError}", ex.GetType().Name);
-            return StatusCode(502, new { mensaje = "El asistente no está disponible en este momento." });
+            return StatusCode(502, new
+            {
+                mensaje = "El asistente no está disponible en este momento.",
+                mostrarRecursos = await evaluarRiesgo
+            });
+        }
+    }
+
+    private async Task<bool> DetectarPeligroInmediato(string mensaje, CancellationToken cancellationToken)
+    {
+        using var espera = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        espera.CancelAfter(TimeSpan.FromSeconds(8));
+        try
+        {
+            var resultado = await analisis.AnalizarMensaje(mensaje, espera.Token, usarModeloRapido: true);
+            return resultado.PosiblePeligroInmediato;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException
+            or TaskCanceledException or System.Text.Json.JsonException)
+        {
+            logger.LogWarning("El análisis de orientación no respondió. Tipo: {TipoError}", ex.GetType().Name);
+            return false;
         }
     }
 

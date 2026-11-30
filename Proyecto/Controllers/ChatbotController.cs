@@ -66,14 +66,15 @@ namespace Proyecto.Controllers
 
             try
             {
-                string respuesta = await _chatbotBC.ProcesarMensaje(
+                var (respuesta, mostrarRecursos) = await _chatbotBC.ProcesarMensaje(
                     solicitud.IdConversacion,
                     CedulaUsuario,
                     solicitud.Mensaje);
 
                 return Ok(new
                 {
-                    respuesta = respuesta
+                    respuesta,
+                    mostrarRecursos
                 });
             }
             catch (InvalidOperationException ex)

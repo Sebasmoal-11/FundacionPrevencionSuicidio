@@ -14,6 +14,20 @@ body {
     text-align: center;
 }
 
+.chat-recursos {
+    padding: .9rem 1rem;
+    margin: .65rem 0;
+    border: 1px solid #d8c4df;
+    border-radius: .75rem;
+    background: #fffdf8;
+    color: #26243c;
+}
+
+.chat-recursos h2 { font-size: 1.1rem; }
+.chat-recursos h3 { font-size: .95rem; }
+.chat-recursos p { margin-bottom: .5rem; }
+.chat-recursos a { color: #4f3765; }
+
 .chat-container {
     display: flex;
     height: 82vh;

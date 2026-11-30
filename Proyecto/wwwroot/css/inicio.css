@@ -22,12 +22,8 @@ body {
 }
 
 .inicio-simbolo {
-    display: block;
     justify-self: end;
     width: clamp(4.25rem, 7vw, 6.5rem);
-    aspect-ratio: 1;
-    outline: 1px solid rgb(255 253 248 / 70%);
-    background: linear-gradient(140deg, #f0d4e5 48%, #c09acb 49%);
 }
 
 .inicio h1,

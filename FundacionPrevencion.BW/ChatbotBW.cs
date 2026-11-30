@@ -131,7 +131,7 @@ namespace FundacionPrevencion.BW
 
 
 
-        public async Task<string> ProcesarMensaje(
+        public async Task<(string Respuesta, bool MostrarRecursos)> ProcesarMensaje(
             int idConversacion,
             int cedulaUsuario,
             string mensaje)
@@ -152,16 +152,20 @@ namespace FundacionPrevencion.BW
                 idConversacion, 1, mensaje);
 
             // Analizar el riesgo y guardar el resultado
-            await AnalizarYGuardarRiesgo(
+            var analisis = await AnalizarYGuardarRiesgo(
                 mensajeGuardado.IdMensaje,
                 mensaje);
 
-            // Recuperar el historial actualizado
-            var historial = await _chatbotDA.ObtenerMensajesConversacion(
-                idConversacion, cedulaUsuario);
-
-            // Gemini genera la respuesta con las instrucciones de seguridad
-            string respuesta = await _geminiService.EnviarMensaje(historial);
+            string respuesta;
+            if (analisis.PosiblePeligroInmediato)
+            {
+                respuesta = "Gracias por contármelo. Tu seguridad es lo primero. Busca ayuda humana ahora y, si puedes, pide a alguien de confianza que se quede contigo.";
+            }
+            else
+            {
+                var historial = await _chatbotDA.ObtenerMensajesConversacion(idConversacion, cedulaUsuario);
+                respuesta = await _geminiService.EnviarMensaje(historial);
+            }
 
             // Guardar la respuesta original de Gemini, sin agregar texto duplicado
             await _chatbotDA.GuardarMensaje(
@@ -171,7 +175,7 @@ namespace FundacionPrevencion.BW
             await _chatbotDA.ActualizarFechaActividad(
                 idConversacion, cedulaUsuario);
 
-            return respuesta;
+            return (respuesta, analisis.PosiblePeligroInmediato);
         }
 
 

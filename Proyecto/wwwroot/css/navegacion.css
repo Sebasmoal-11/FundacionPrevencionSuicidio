@@ -31,9 +31,39 @@ html {
   height: 1.55em;
 }
 
-.marca-simbolo {
-  border-radius: 50% 50% 45% 12%;
-  background: linear-gradient(140deg, #ae86a4 48%, #4f3765 49%);
+.marca-simbolo,
+.arte > span {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+
+.marca-simbolo::before,
+.marca-simbolo::after,
+.arte > span::before,
+.arte > span::after {
+  content: "";
+  position: absolute;
+  top: 7%;
+  width: 61%;
+  height: 86%;
+  border-radius: 50% 50% 50% 8%;
+}
+
+.marca-simbolo::before,
+.arte > span::before {
+  left: 8%;
+  background: linear-gradient(155deg, #eacedc, #ab83ac);
+  transform: rotate(24deg);
+}
+
+.marca-simbolo::after,
+.arte > span::after {
+  right: 8%;
+  background: linear-gradient(145deg, #f7e2cd, #d8a0a0);
+  transform: rotate(204deg);
+  mix-blend-mode: screen;
 }
 
 .navegacion-fundacion nav {

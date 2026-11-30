@@ -152,7 +152,8 @@ namespace FundacionPrevencion.BW.Servicios
         }
 
         // Analiza el mensaje y solicita una respuesta JSON.
-        public async Task<string> AnalizarRiesgo(string mensaje)
+        public async Task<string> AnalizarRiesgo(
+            string mensaje, CancellationToken cancellationToken = default, bool usarModeloRapido = false)
         {
             if (string.IsNullOrWhiteSpace(mensaje))
                 throw new ArgumentException(
@@ -213,15 +214,16 @@ namespace FundacionPrevencion.BW.Servicios
                 },
                 generationConfig = new
                 {
-                    responseMimeType = "application/json"
+                    responseMimeType = "application/json",
+                    thinkingConfig = usarModeloRapido ? new { thinkingLevel = "MINIMAL" } : null
                 }
             };
 
-            string url =
-                "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent";
+            string modelo = usarModeloRapido ? "gemini-3.5-flash-lite" : "gemini-3.5-flash";
+            string url = $"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent";
 
             string contenidoRespuesta =
-                await EnviarSolicitudGemini(url, apiKey, solicitud);
+                await EnviarSolicitudGemini(url, apiKey, solicitud, cancellationToken);
 
             return ExtraerTextoRespuesta(contenidoRespuesta);
         }

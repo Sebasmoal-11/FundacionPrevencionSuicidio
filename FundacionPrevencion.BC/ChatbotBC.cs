@@ -75,7 +75,7 @@ namespace FundacionPrevencion.BC
                 idConversacion,
                 cedulaUsuario);
         }
-        public async Task<string> ProcesarMensaje(
+        public async Task<(string Respuesta, bool MostrarRecursos)> ProcesarMensaje(
     int idConversacion,
     int cedulaUsuario,
     string mensaje)

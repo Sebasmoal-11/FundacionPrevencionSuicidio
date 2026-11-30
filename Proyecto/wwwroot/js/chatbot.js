@@ -300,6 +300,7 @@ async function enviarMensaje() {
         const datos = await respuesta.json().catch(() => null);
 
         if (!respuesta.ok || !datos?.respuesta) {
+            if (datos?.mostrarRecursos) mostrarRecursosInmediatos();
             throw new Error(respuesta.status === 429
                 ? "Espera un momento antes de enviar otro mensaje."
                 : datos?.mensaje || "No se pudo enviar el mensaje.");
@@ -313,6 +314,7 @@ async function enviarMensaje() {
         } else {
             await cargarConversaciones();
         }
+        if (datos.mostrarRecursos) mostrarRecursosInmediatos();
 
     } catch (error) {
         console.error(error);
@@ -397,6 +399,13 @@ function mostrarError(mensaje) {
     error.textContent = mensaje;
 
     areaMensajes.appendChild(error);
+    areaMensajes.scrollTop = areaMensajes.scrollHeight;
+}
+
+function mostrarRecursosInmediatos() {
+    if (areaMensajes.querySelector(".chat-recursos")) return;
+    const plantilla = document.getElementById("chatbot-recursos-inmediatos");
+    areaMensajes.appendChild(plantilla.content.cloneNode(true));
     areaMensajes.scrollTop = areaMensajes.scrollHeight;
 }
 

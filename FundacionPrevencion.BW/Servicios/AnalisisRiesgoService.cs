@@ -14,7 +14,8 @@ namespace FundacionPrevencion.BW.Servicios
             _geminiService = geminiService;
         }
 
-        public async Task<AnalisisRiesgoResultado> AnalizarMensaje(string mensaje)
+        public async Task<AnalisisRiesgoResultado> AnalizarMensaje(
+            string mensaje, CancellationToken cancellationToken = default, bool usarModeloRapido = false)
         {
             if (string.IsNullOrWhiteSpace(mensaje))
             {
@@ -23,7 +24,7 @@ namespace FundacionPrevencion.BW.Servicios
             }
 
             // Solicitar el análisis estructurado a Gemini.
-            string respuesta = await _geminiService.AnalizarRiesgo(mensaje);
+            string respuesta = await _geminiService.AnalizarRiesgo(mensaje, cancellationToken, usarModeloRapido);
 
             var opciones = new JsonSerializerOptions
             {

@@ -14,6 +14,8 @@
     <nav aria-label="Navegación principal">
         <a asp-controller="Home" asp-action="Index"
            aria-current="@(controlador == "Home" && accion == "Index" ? "page" : null)">Inicio</a>
+        <a asp-controller="Recursos" asp-action="Index"
+           aria-current="@(controlador == "Recursos" ? "page" : null)">Recursos de ayuda</a>
         @if (autenticado)
         {
             <a asp-controller="Acceso" asp-action="@cuenta"
