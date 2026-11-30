@@ -1,8 +1,91 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Inicio";
+    bool autenticado = User.Identity?.IsAuthenticated == true;
+    bool personal = User.IsInRole(Proyecto.Autenticacion.Cuentas.Personal);
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/inicio.css" asp-append-version="true" />
+}
+
+<div class="inicio">
+    <section class="inicio-portada" aria-labelledby="inicio-titulo">
+        <div class="inicio-presentacion">
+            <h1 id="inicio-titulo">Fundación para la Prevención del Suicidio</h1>
+            <p>Un espacio de orientación y acompañamiento para quienes atraviesan momentos difíciles.</p>
+            <div class="inicio-acciones">
+                @if (personal)
+                {
+                    <a class="inicio-boton inicio-boton-principal" asp-controller="Acceso" asp-action="Personal">Ir al área del personal</a>
+                }
+                else
+                {
+                    <a class="inicio-boton inicio-boton-principal" asp-controller="ChatbotWeb" asp-action="Index">Abrir el chatbot</a>
+                    @if (autenticado)
+                    {
+                        <a class="inicio-boton" asp-controller="Acceso" asp-action="Cuenta">Ir a Mi cuenta</a>
+                    }
+                    else
+                    {
+                        <a class="inicio-boton" asp-controller="Acceso" asp-action="Ingreso">Iniciar sesión</a>
+                    }
+                }
+            </div>
+        </div>
+        <blockquote class="inicio-frase">
+            <span class="marca-simbolo inicio-simbolo" aria-hidden="true"></span>
+            <p>Pedir apoyo también es una forma de cuidarte.</p>
+        </blockquote>
+    </section>
+
+    <section class="inicio-servicios" aria-labelledby="inicio-servicios-titulo">
+        <h2 id="inicio-servicios-titulo">Cómo podemos acompañarte</h2>
+        <div class="inicio-servicios-lista">
+            <article>
+                <span class="inicio-icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="m15.5 8.5-2 5-5 2 2-5z" />
+                    </svg>
+                </span>
+                <h3>Orientación inicial</h3>
+                <p>Conversa con el asistente virtual sin crear una cuenta. Su orientación es general y complementa la atención profesional.</p>
+            </article>
+            <article>
+                <span class="inicio-icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="5" y="5" width="14" height="16" rx="2" />
+                        <rect x="9" y="3" width="6" height="4" rx="1" />
+                        <path d="M9 12h6m-6 4h6" />
+                    </svg>
+                </span>
+                <h3>Solicitudes de acompañamiento</h3>
+                <p>Desde tu cuenta puedes pedir apoyo al equipo de la Fundación y consultar el estado de tu solicitud.</p>
+            </article>
+            <article>
+                <span class="inicio-icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 11a7 7 0 0 1-7 7H8l-4 3v-6a7 7 0 0 1 7-11h2a7 7 0 0 1 7 7Z" />
+                        <path d="M8 11h8" />
+                    </svg>
+                </span>
+                <h3>Chat con tu profesional</h3>
+                <p>Cuando se asigne un profesional a tu caso, podrás comunicarte con esa persona desde tu espacio privado.</p>
+            </article>
+        </div>
+    </section>
+    @if (!personal)
+    {
+        <partial name="_ChatbotFlotante" />
+    }
 </div>
+
+@section Footer {
+    <footer class="inicio-pie @(!personal ? "inicio-pie-con-chatbot" : null)">
+        <span>&copy; @DateTime.Today.Year Fundación para la Prevención del Suicidio</span>
+        @if (!autenticado)
+        {
+            <a asp-controller="Acceso" asp-action="IngresoPersonal">Ingreso del personal</a>
+        }
+    </footer>
+}

@@ -7,11 +7,13 @@
     var accion = ViewContext.RouteData.Values["action"] as string;
 }
 <header class="navegacion-fundacion">
-    <a class="marca" asp-controller="Acceso" asp-action="Ingreso" aria-label="Inicio de la Fundación para la Prevención del Suicidio">
+    <a class="marca" asp-controller="Home" asp-action="Index" aria-label="Inicio de la Fundación para la Prevención del Suicidio">
         <span class="marca-simbolo" aria-hidden="true"></span>
         Fundación para la Prevención del Suicidio
     </a>
     <nav aria-label="Navegación principal">
+        <a asp-controller="Home" asp-action="Index"
+           aria-current="@(controlador == "Home" && accion == "Index" ? "page" : null)">Inicio</a>
         @if (autenticado)
         {
             <a asp-controller="Acceso" asp-action="@cuenta"
@@ -32,8 +34,10 @@
         }
         else
         {
+            <a asp-controller="ChatbotWeb" asp-action="Index"
+               aria-current="@(controlador == "ChatbotWeb" ? "page" : null)">Chatbot</a>
             <a asp-controller="Acceso" asp-action="Ingreso"
-                aria-current="@(controlador == "Acceso" && accion == "Ingreso" ? "page" : null)">Inicio</a>
+               aria-current="@(controlador == "Acceso" && accion == "Ingreso" ? "page" : null)">Iniciar sesión</a>
         }
         @if (autenticado)
         {

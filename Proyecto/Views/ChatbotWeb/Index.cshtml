@@ -1,6 +1,7 @@
 @{
     ViewData["Title"] = "Asistente Virtual";
     Layout = "_Layout";
+    bool visitante = User.Identity?.IsAuthenticated != true;
 }
 
 @section Styles {
@@ -11,9 +12,11 @@
 <div id="chatbot-antiforgery" hidden>@Html.AntiForgeryToken()</div>
 
 <div class="container-fluid px-3 px-md-4">
-    <div class="chat-container">
+    <div class="chat-container" id="chatbot" data-visitante="@(visitante ? "true" : "false")">
 
         <!-- PANEL LATERAL -->
+        @if (!visitante)
+        {
         <aside class="chat-sidebar">
 
             <h4>Fundación</h4>
@@ -35,6 +38,7 @@
             </div>
 
         </aside>
+        }
 
         <!-- ÁREA PRINCIPAL -->
         <section class="chat-main" aria-label="Asistente virtual">
@@ -42,12 +46,16 @@
             <!-- ENCABEZADO -->
             <header class="chat-header">
 
-             <div>
+                <div>
                     <div class="online-status">
                         <span class="status-dot"></span>
                         Disponible para ayudarte
                     </div>
                 </div>
+                @if (visitante)
+                {
+                    <button type="button" class="btn btn-outline-secondary" id="btnNuevaConversacion">Nueva conversación</button>
+                }
 
             </header>
 
@@ -79,6 +87,7 @@
 
                     <input type="text"
                            id="mensajeInput"
+                           maxlength="@(visitante ? 1000 : (int?)null)"
                            placeholder="Escribe tu mensaje..."
                            aria-label="Escribe tu mensaje" />
 
@@ -94,6 +103,14 @@
                 <div class="chat-disclaimer">
                     Este asistente brinda orientación y acompañamiento.
                     No sustituye la atención profesional.
+                    @if (visitante)
+                    {
+                        <p class="mb-0 mt-1">
+                            Gemini procesa tus mensajes. Esta conversación temporal no se guarda en un historial de la aplicación.
+                            Evita incluir datos que te identifiquen.
+                            <a asp-controller="Acceso" asp-action="Ingreso">Inicia sesión</a> para guardar conversaciones nuevas o solicitar acompañamiento.
+                        </p>
+                    }
                 </div>
 
             </div>

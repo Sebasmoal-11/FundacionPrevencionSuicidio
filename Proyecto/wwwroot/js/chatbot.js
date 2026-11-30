@@ -1,6 +1,7 @@
 
-//  TEMPORAL: reemplazar por la cédula del usuario autenticado.
 const tokenCsrf = document.querySelector("#chatbot-antiforgery input").value;
+const visitante = document.getElementById("chatbot").dataset.visitante === "true";
+const turnosVisitante = [];
 
 async function solicitarChat(url, opciones = {}) {
     const respuesta = await fetch(url, {
@@ -28,7 +29,9 @@ const listaConversaciones = document.getElementById("listaConversaciones");
 
 
 document.addEventListener("DOMContentLoaded", async () => {
-    await cargarConversaciones();
+    if (!visitante) {
+        await cargarConversaciones();
+    }
 });
 
 
@@ -203,6 +206,14 @@ function actualizarConversacionActiva() {
 
 
 async function crearConversacion() {
+    if (visitante) {
+        turnosVisitante.length = 0;
+        mensajeInput.value = "";
+        mostrarBienvenida();
+        mensajeInput.focus();
+        return;
+    }
+
     try {
         btnNuevaConversacion.disabled = true;
 
@@ -238,7 +249,7 @@ async function crearConversacion() {
 async function enviarMensaje() {
     const mensaje = mensajeInput.value.trim();
 
-    if (!mensaje) {
+    if (!mensaje || btnEnviarMensaje.disabled) {
         return;
     }
 
@@ -247,9 +258,10 @@ async function enviarMensaje() {
     try {
         btnEnviarMensaje.disabled = true;
         mensajeInput.disabled = true;
+        if (visitante) btnNuevaConversacion.disabled = true;
 
         // Crear conversación si todavía no existe.
-        if (!idConversacionActual) {
+        if (!visitante && !idConversacionActual) {
             const respuestaNueva = await solicitarChat("/Chatbot/IniciarConversacion", {
                 method: "POST"
             });
@@ -271,26 +283,36 @@ async function enviarMensaje() {
 
         indicador = mostrarIndicadorEscritura();
 
-        const respuesta = await solicitarChat("/Chatbot/EnviarMensaje", {
+        const respuesta = await solicitarChat(visitante ? "/Chatbot/visitante/mensaje" : "/Chatbot/EnviarMensaje", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
+            body: JSON.stringify(visitante ? {
+                mensaje,
+                turnos: turnosVisitante
+            } : {
                 idConversacion: idConversacionActual,
                 mensaje: mensaje
             })
         });
 
-        const datos = await respuesta.json();
+        const datos = await respuesta.json().catch(() => null);
 
-        if (!respuesta.ok) {
-            throw new Error(datos.mensaje || "No se pudo enviar el mensaje.");
+        if (!respuesta.ok || !datos?.respuesta) {
+            throw new Error(respuesta.status === 429
+                ? "Espera un momento antes de enviar otro mensaje."
+                : datos?.mensaje || "No se pudo enviar el mensaje.");
         }
 
         mostrarMensaje(datos.respuesta, "bot");
 
-        await cargarConversaciones();
+        if (visitante) {
+            turnosVisitante.push({ mensaje, respuesta: datos.respuesta.slice(0, 1800) });
+            if (turnosVisitante.length > 4) turnosVisitante.shift();
+        } else {
+            await cargarConversaciones();
+        }
 
     } catch (error) {
         console.error(error);
@@ -302,6 +324,7 @@ async function enviarMensaje() {
 
         btnEnviarMensaje.disabled = false;
         mensajeInput.disabled = false;
+        if (visitante) btnNuevaConversacion.disabled = false;
         mensajeInput.focus();
     }
 }

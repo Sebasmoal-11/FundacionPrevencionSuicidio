@@ -38,7 +38,7 @@ public sealed class AccesoController(Cuentas cuentas) : Controller
         return RedirectToAction(nameof(Ingreso));
     }
 
-    [HttpGet("/"), HttpGet("/ingreso")]
+    [HttpGet("/ingreso")]
     public IActionResult Ingreso() => VistaIngreso(false, new IngresoForm());
 
     [HttpGet("/personal/ingreso")]

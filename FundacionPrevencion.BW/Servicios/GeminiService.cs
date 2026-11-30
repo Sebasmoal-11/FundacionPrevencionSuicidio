@@ -41,7 +41,9 @@ namespace FundacionPrevencion.BW.Servicios
 
         // Envía a Gemini el historial completo de la conversación.
         public async Task<string> EnviarMensaje(
-            List<Mensajechatbot> historial)
+            List<Mensajechatbot> historial,
+            CancellationToken cancellationToken = default,
+            bool usarModeloRapido = false)
         {
             string apiKey = ObtenerApiKey();
 
@@ -134,14 +136,17 @@ namespace FundacionPrevencion.BW.Servicios
                         }
                     }
                 },
-                contents = contenidos
+                contents = contenidos,
+                generationConfig = usarModeloRapido
+                    ? new { thinkingConfig = new { thinkingLevel = "MINIMAL" } }
+                    : null
             };
 
-            string url =
-                "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent";
+            string modelo = usarModeloRapido ? "gemini-3.5-flash-lite" : "gemini-3.5-flash";
+            string url = $"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent";
 
             string contenidoRespuesta =
-                await EnviarSolicitudGemini(url, apiKey, solicitud);
+                await EnviarSolicitudGemini(url, apiKey, solicitud, cancellationToken);
 
             return ExtraerTextoRespuesta(contenidoRespuesta);
         }
@@ -237,7 +242,8 @@ namespace FundacionPrevencion.BW.Servicios
         private async Task<string> EnviarSolicitudGemini(
             string url,
             string apiKey,
-            object solicitud)
+            object solicitud,
+            CancellationToken cancellationToken = default)
         {
             for (int intento = 1; intento <= 3; intento++)
             {
@@ -252,17 +258,17 @@ namespace FundacionPrevencion.BW.Servicios
                 solicitudHttp.Content = JsonContent.Create(solicitud);
 
                 using HttpResponseMessage respuesta =
-                    await _httpClient.SendAsync(solicitudHttp);
+                    await _httpClient.SendAsync(solicitudHttp, cancellationToken);
 
                 string contenido =
-                    await respuesta.Content.ReadAsStringAsync();
+                    await respuesta.Content.ReadAsStringAsync(cancellationToken);
 
                 if (respuesta.IsSuccessStatusCode)
                     return contenido;
 
                 if ((int)respuesta.StatusCode == 503 && intento < 3)
                 {
-                    await Task.Delay(intento * 2000);
+                    await Task.Delay(intento * 2000, cancellationToken);
                     continue;
                 }
 

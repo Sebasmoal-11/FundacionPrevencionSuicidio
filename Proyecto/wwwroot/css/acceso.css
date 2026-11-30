@@ -142,44 +142,6 @@ nav { display: flex; flex-wrap: wrap; gap: .65rem 1.3rem; margin-top: 1.3rem; }
 .mensaje.error { background: #f8e4e7; }
 input[aria-invalid="true"] { border-color: #892e3f; }
 
-.chatbot-flotante {
-  position: fixed;
-  right: calc(1rem + env(safe-area-inset-right, 0px));
-  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: .6rem;
-  min-height: 3rem;
-  padding: .65rem 1rem;
-  border-radius: 2rem;
-  background: var(--acento);
-  color: #fff;
-  font: 600 .9375rem/1.25 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  letter-spacing: .01em;
-  text-decoration: none;
-  box-shadow: 0 .25rem .9rem rgb(38 36 60 / 22%);
-}
-
-.chatbot-flotante:hover { background: #39264e; }
-
-.chatbot-flotante-icono {
-  position: relative;
-  width: 1.05rem;
-  height: .8rem;
-  border: 2px solid currentColor;
-  border-radius: .3rem .3rem .3rem 0;
-}
-
-.chatbot-flotante-icono::after {
-  position: absolute;
-  bottom: -.25rem;
-  left: -2px;
-  height: .25rem;
-  border-left: 2px solid currentColor;
-  content: "";
-}
-
 @media (max-width: 700px) {
   .acceso { grid-template-columns: minmax(0, 1fr); margin-block: 1.2rem; }
   .arte { height: 7.5rem; }

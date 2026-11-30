@@ -31,7 +31,9 @@ Desde la raíz, ejecuta:
 dotnet run --project Proyecto/FundacionPrevencion.API.csproj --launch-profile https
 ```
 
-Abre la URL que indica la terminal. Las rutas de acceso son `/ingreso`, `/registro` y `/personal/ingreso`. Desde **Mi cuenta**, el usuario puede abrir el chatbot. La vista del chatbot y su API requieren una sesión de usuario. El servidor obtiene la cédula desde la identidad autenticada y la capa de datos verifica que cada conversación pertenezca a esa cuenta.
+Abre la URL que indica la terminal. Las rutas de acceso son `/ingreso`, `/registro` y `/personal/ingreso`. El chatbot de orientación está disponible para visitantes desde el menú principal. En ese modo, la página conserva el contexto reciente en memoria y el servidor envía los mensajes a Gemini sin asociarlos a una cuenta ni guardarlos en SQL Server.
+
+Desde **Mi cuenta**, un usuario registrado puede conversar y consultar su historial. La API de historial requiere una sesión de usuario. El servidor obtiene la cédula desde la identidad autenticada y la capa de datos verifica que cada conversación pertenezca a esa cuenta.
 
 Para crear un empleado en una terminal sin publicar sus credenciales:
 
@@ -45,6 +47,6 @@ La conexión usada para el alta necesita insertar en `empleado`, `rol` y `emplea
 
 1. Registra dos usuarios ficticios y comprueba las validaciones y el rechazo de duplicados.
 2. Inicia sesión con el primero, abre el chatbot y crea una conversación.
-3. Cierra sesión. Comprueba que el chatbot pida iniciar sesión de nuevo.
+3. Cierra sesión. Comprueba que el chatbot muestre el modo visitante y que el historial guardado requiera iniciar sesión.
 4. Entra con el segundo usuario y verifica que su historial esté separado del primero.
 5. Entra como empleado con rol `Personal` y verifica que se abra el área del personal y que el chatbot de usuarios quede restringido.
