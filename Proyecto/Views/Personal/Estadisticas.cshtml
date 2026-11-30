@@ -1,0 +1,132 @@
+@model Proyecto.ViewModels.EstadisticaViewModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Estadísticas";
+
+    int maxCasos = Model.CasosPorEstado.Count == 0
+        ? 1
+        : Model.CasosPorEstado.Max(x => x.Total);
+    int maxSolicitudes = Model.SolicitudesPorEstado.Count == 0
+        ? 1
+        : Model.SolicitudesPorEstado.Max(x => x.Total);
+    int maxRiesgo = Model.AlertasPorRiesgo.Count == 0
+        ? 1
+        : Model.AlertasPorRiesgo.Max(x => x.Total);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/panel.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/estadisticas.css" asp-append-version="true" />
+}
+
+<div class="panel">
+    <partial name="_PanelLateral" />
+
+    <section class="panel-contenido estadisticas">
+        <header class="panel-bienvenida estadisticas-cabecera">
+            <p class="panel-saludo">Indicadores generales</p>
+            <h1>Estadísticas</h1>
+            <p>Resumen de la actividad registrada por la fundación.</p>
+        </header>
+
+        <section class="estadisticas-resumen" aria-label="Resumen de actividad">
+            <article class="estadistica-tarjeta">
+                <span class="estadistica-tarjeta-etiqueta">Usuarios registrados</span>
+                <strong>@Model.TotalUsuarios</strong>
+            </article>
+            <article class="estadistica-tarjeta">
+                <span class="estadistica-tarjeta-etiqueta">Casos registrados</span>
+                <strong>@Model.TotalCasos</strong>
+            </article>
+            <article class="estadistica-tarjeta">
+                <span class="estadistica-tarjeta-etiqueta">Alertas generadas</span>
+                <strong>@Model.TotalAlertas</strong>
+            </article>
+            <article class="estadistica-tarjeta">
+                <span class="estadistica-tarjeta-etiqueta">Solicitudes</span>
+                <strong>@Model.TotalSolicitudes</strong>
+            </article>
+        </section>
+
+        <section class="estadisticas-grid">
+            <article class="estadisticas-grafico">
+                <h2>Casos por estado</h2>
+                @if (Model.CasosPorEstado.Count == 0)
+                {
+                    <p class="estadisticas-vacio">No hay casos registrados.</p>
+                }
+                else
+                {
+                    <div class="grafico-barras" role="img" aria-label="Cantidad de casos por estado">
+                        @foreach (var elemento in Model.CasosPorEstado)
+                        {
+                            var ancho = elemento.Total == 0 ? 0 : (int)Math.Ceiling(elemento.Total * 100.0 / maxCasos);
+                            <div class="grafico-fila">
+                                <div class="grafico-etiqueta">
+                                    <span>@elemento.Nombre</span>
+                                    <strong>@elemento.Total</strong>
+                                </div>
+                                <div class="grafico-traza">
+                                    <div class="grafico-barra" style="width:@ancho%"></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </article>
+
+            <article class="estadisticas-grafico">
+                <h2>Solicitudes por estado</h2>
+                @if (Model.SolicitudesPorEstado.Count == 0)
+                {
+                    <p class="estadisticas-vacio">No hay solicitudes registradas.</p>
+                }
+                else
+                {
+                    <div class="grafico-barras" role="img" aria-label="Cantidad de solicitudes por estado">
+                        @foreach (var elemento in Model.SolicitudesPorEstado)
+                        {
+                            var ancho = elemento.Total == 0 ? 0 : (int)Math.Ceiling(elemento.Total * 100.0 / maxSolicitudes);
+                            <div class="grafico-fila">
+                                <div class="grafico-etiqueta">
+                                    <span>@elemento.Nombre</span>
+                                    <strong>@elemento.Total</strong>
+                                </div>
+                                <div class="grafico-traza">
+                                    <div class="grafico-barra grafico-barra--azul" style="width:@ancho%"></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </article>
+
+            <article class="estadisticas-grafico estadisticas-grafico--grande">
+                <h2>Alertas por nivel de riesgo</h2>
+                @if (Model.AlertasPorRiesgo.Count == 0)
+                {
+                    <p class="estadisticas-vacio">No hay alertas registradas.</p>
+                }
+                else
+                {
+                    <div class="grafico-riesgo" role="img" aria-label="Cantidad de alertas por nivel de riesgo">
+                        @foreach (var elemento in Model.AlertasPorRiesgo)
+                        {
+                            var ancho = elemento.Total == 0 ? 0 : (int)Math.Ceiling(elemento.Total * 100.0 / maxRiesgo);
+                            <div class="grafico-fila">
+                                <div class="grafico-etiqueta">
+                                    <span>@elemento.Nombre</span>
+                                    <strong>@elemento.Total</strong>
+                                </div>
+                                <div class="grafico-traza">
+                                    <div class="grafico-barra grafico-barra--naranja" style="width:@ancho%"></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </article>
+        </section>
+    </section>
+</div>

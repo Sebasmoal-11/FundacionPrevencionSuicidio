@@ -1,0 +1,85 @@
+@model Proyecto.ViewModels.SeguimientosViewModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Seguimientos";
+    ViewData["PanelActivo"] = "seguimientos";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/panel.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/modulos-personal.css" asp-append-version="true" />
+}
+
+<div class="panel">
+    <partial name="_PanelLateral" />
+
+    <main class="panel-contenido modulos-personal">
+        <header class="panel-bienvenida modulos-cabecera">
+            <p class="panel-saludo">Acompañamiento continuo</p>
+            <h1>Seguimientos</h1>
+            <p>Registre observaciones y consulte el historial de los casos asignados.</p>
+        </header>
+
+        @if (TempData["Mensaje"] is string mensaje)
+        {
+            <div class="modulo-alerta modulo-alerta--ok">@mensaje</div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="modulo-alerta modulo-alerta--error">@error</div>
+        }
+
+        @if (Model.Casos.Count == 0)
+        {
+            <p class="modulo-vacio">No tiene casos asignados</p>
+        }
+        else
+        {
+            <div class="seguimientos-lista">
+                @foreach (var caso in Model.Casos)
+                {
+                    <article class="modulo-caso seguimiento-caso">
+                        <header>
+                            <div>
+                                <strong>@caso.Codigo</strong>
+                                <span>@caso.Usuario</span>
+                            </div>
+                            <span class="modulo-estado">@caso.Estado</span>
+                        </header>
+
+                        <form asp-action="RegistrarSeguimiento" method="post" class="modulo-formulario seguimiento-formulario">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="idCaso" value="@caso.IdCaso" />
+                            <label>
+                                Nueva observación
+                                <textarea name="observaciones" maxlength="8000" rows="3" required></textarea>
+                            </label>
+                            <button type="submit" class="modulo-boton">Registrar seguimiento</button>
+                        </form>
+
+                        <h2>Historial</h2>
+                        @if (caso.Historial.Count == 0)
+                        {
+                            <p class="modulo-vacio">Este caso aún no tiene seguimientos</p>
+                        }
+                        else
+                        {
+                            <div class="seguimiento-historial">
+                                @foreach (var item in caso.Historial)
+                                {
+                                    <div class="seguimiento-item">
+                                        <time datetime="@item.Fecha.ToString("yyyy-MM-ddTHH:mm")">
+                                            @item.Fecha.ToString("dd/MM/yyyy HH:mm")
+                                        </time>
+                                        <p>@item.Observaciones</p>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </article>
+                }
+            </div>
+        }
+    </main>
+</div>

@@ -12,7 +12,9 @@ namespace Proyecto.Controllers;
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class PersonalController(
-    CasoBC casoBC, AlertaBC alertaBC, SolicitudBC solicitudBC) : Controller
+    CasoBC casoBC, AlertaBC alertaBC, SolicitudBC solicitudBC,
+    EstadisticaBC estadisticaBC, FactorRiesgoBC factorRiesgoBC,
+    SeguimientoBC seguimientoBC) : Controller
 {
     private const int TamanoPagina = 10;
     private const int TamanoPaginaAlertas = 100;
@@ -29,6 +31,91 @@ public class PersonalController(
 
     private int CedulaEmpleado =>
         int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+    [HttpGet("/personal/estadisticas")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Estadisticas()
+    {
+        var resumen = await estadisticaBC.ObtenerResumen();
+        ViewData["Title"] = "Estadísticas";
+        ViewData["PanelActivo"] = "estadisticas";
+
+        return View(new EstadisticaViewModel
+        {
+            TotalUsuarios = resumen.TotalUsuarios,
+            TotalCasos = resumen.TotalCasos,
+            TotalAlertas = resumen.TotalAlertas,
+            TotalSolicitudes = resumen.TotalSolicitudes,
+            CasosPorEstado = resumen.CasosPorEstado
+                .Select(x => new EstadisticaElementoViewModel(x.Nombre, x.Total))
+                .ToList(),
+            SolicitudesPorEstado = resumen.SolicitudesPorEstado
+                .Select(x => new EstadisticaElementoViewModel(x.Nombre, x.Total))
+                .ToList(),
+            AlertasPorRiesgo = resumen.AlertasPorRiesgo
+                .Select(x => new EstadisticaElementoViewModel(x.Nombre, x.Total))
+                .ToList()
+        });
+    }
+
+    [HttpGet("/personal/factores-riesgo")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> FactoresRiesgo()
+    {
+        var casos = await factorRiesgoBC.ObtenerCasos(CedulaEmpleado);
+        ViewData["Title"] = "Factores de riesgo";
+        ViewData["PanelActivo"] = "factores";
+
+        return View(new FactoresRiesgoViewModel
+        {
+            Casos = casos
+                .Select(c => new FactorRiesgoCasoViewModel
+                {
+                    IdCaso = c.IdCaso,
+                    Codigo = c.Codigo,
+                    Usuario = c.Usuario,
+                    Estado = c.Estado,
+                    Factores = c.Factores
+                        .Select(f => new FactorRiesgoViewModel(f.Nombre, f.Descripcion))
+                        .ToList()
+                })
+                .ToList()
+        });
+    }
+
+    [HttpGet("/personal/seguimientos")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Seguimientos()
+    {
+        var casos = await seguimientoBC.ObtenerCasos(CedulaEmpleado);
+        ViewData["Title"] = "Seguimientos";
+        ViewData["PanelActivo"] = "seguimientos";
+
+        return View(new SeguimientosViewModel
+        {
+            Casos = casos
+                .Select(c => new SeguimientoCasoViewModel
+                {
+                    IdCaso = c.IdCaso,
+                    Codigo = c.Codigo,
+                    Usuario = c.Usuario,
+                    Estado = c.Estado,
+                    Historial = c.Historial
+                        .Select(s => new SeguimientoViewModel(s.Id, s.Fecha, s.Observaciones))
+                        .ToList()
+                })
+                .ToList()
+        });
+    }
+
+    [HttpPost("/personal/seguimientos/registrar")]
+    public async Task<IActionResult> RegistrarSeguimiento(int idCaso, string observaciones)
+    {
+        string? error = await seguimientoBC.Registrar(idCaso, CedulaEmpleado, observaciones);
+        TempData[error is null ? "Mensaje" : "Error"] =
+            error ?? "El seguimiento se registró correctamente.";
+        return RedirectToAction(nameof(Seguimientos));
+    }
 
     [HttpGet]
     public async Task<IActionResult> GestionCasos(

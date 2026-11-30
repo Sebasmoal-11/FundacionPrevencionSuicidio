@@ -193,7 +193,6 @@
         detalleResponsable.textContent = "Cargando...";
         detalleDescripcion.textContent = "Cargando...";
         detalleHistorial.replaceChildren();
-
         detalleSeccionAlerta.style.display = "none";
 
         mostrarMensaje(mensajeDetalle, "", null);
@@ -226,7 +225,6 @@
             detalleFecha.textContent = datos.fechaApertura;
             detalleResponsable.textContent = datos.responsable;
             detalleDescripcion.textContent = datos.descripcion;
-
             if (datos.desdeAlerta) {
                 detalleSeccionAlerta.style.display = "";
 

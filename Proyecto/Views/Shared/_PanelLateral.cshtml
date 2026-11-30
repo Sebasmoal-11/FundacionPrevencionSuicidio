@@ -25,24 +25,23 @@
            aria-current="@(activo == "casos" ? "page" : null)">
             Gestión de casos
         </a>
-        <span class="panel-menu-item deshabilitado">
-            Factores de riesgo <small>Pronto</small>
-        </span>
-        <span class="panel-menu-item deshabilitado">
-            Seguimientos <small>Pronto</small>
-        </span>
+        <a class="panel-menu-item @(activo == "factores" ? "activo" : null)"
+           asp-controller="Personal" asp-action="FactoresRiesgo"
+           aria-current="@(activo == "factores" ? "page" : null)">Factores de riesgo</a>
+        <a class="panel-menu-item @(activo == "seguimientos" ? "activo" : null)"
+           asp-controller="Personal" asp-action="Seguimientos"
+           aria-current="@(activo == "seguimientos" ? "page" : null)">Seguimientos</a>
         <a class="panel-menu-item @(activo == "solicitudes" ? "activo" : null)"
            asp-controller="Personal" asp-action="SolicitudesAcompanamiento"
            aria-current="@(activo == "solicitudes" ? "page" : null)">
             Solicitudes
         </a>
         <a class="panel-menu-item" asp-controller="Comunicacion" asp-action="Index">Comunicación</a>
-        <span class="panel-menu-item deshabilitado">
-            Estadísticas <small>Pronto</small>
-        </span>
+        <a class="panel-menu-item @(activo == "estadisticas" ? "activo" : null)"
+           asp-controller="Personal" asp-action="Estadisticas"
+           aria-current="@(activo == "estadisticas" ? "page" : null)">
+            Estadísticas
+        </a>
     </nav>
 
-    <p class="panel-lateral-nota">
-        Los apartados marcados como «Pronto» se habilitarán en las próximas etapas.
-    </p>
 </aside>

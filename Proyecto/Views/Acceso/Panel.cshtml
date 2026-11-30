@@ -27,24 +27,21 @@
             <a class="panel-menu-item" asp-controller="Personal" asp-action="GestionCasos">
                 Gestión de casos
             </a>
-            <span class="panel-menu-item deshabilitado">
-                Factores de riesgo <small>Pronto</small>
-            </span>
-            <span class="panel-menu-item deshabilitado">
-                Seguimientos <small>Pronto</small>
-            </span>
+            <a class="panel-menu-item" asp-controller="Personal" asp-action="FactoresRiesgo">
+                Factores de riesgo
+            </a>
+            <a class="panel-menu-item" asp-controller="Personal" asp-action="Seguimientos">
+                Seguimientos
+            </a>
             <a class="panel-menu-item" asp-controller="Personal" asp-action="SolicitudesAcompanamiento">
                 Solicitudes
             </a>
             <a class="panel-menu-item" asp-controller="Comunicacion" asp-action="Index">Comunicación</a>
-            <span class="panel-menu-item deshabilitado">
-                Estadísticas <small>Pronto</small>
-            </span>
+            <a class="panel-menu-item" asp-controller="Personal" asp-action="Estadisticas">
+                Estadísticas
+            </a>
         </nav>
 
-        <p class="panel-lateral-nota">
-            Los apartados marcados como «Pronto» se habilitarán en las próximas etapas.
-        </p>
     </aside>
 
     <section class="panel-contenido">
@@ -71,7 +68,7 @@
                 </span>
                 <span class="panel-tarjeta-titulo">Alertas</span>
                 <span class="panel-tarjeta-texto">
-                    Consulte y revise las alertas generadas por el análisis del chatbot.
+                    Consulte y revise las alertas generadas por el análisis del chatbot
                 </span>
                 <span class="panel-etiqueta">Disponible</span>
             </a>
@@ -85,28 +82,12 @@
                 </span>
                 <span class="panel-tarjeta-titulo">Gestión de casos</span>
                 <span class="panel-tarjeta-texto">
-                    Administre los casos abiertos y su seguimiento.
+                    Administre los casos abiertos y su seguimiento
                 </span>
                 <span class="panel-etiqueta">Disponible</span>
             </a>
 
-            <div class="panel-tarjeta panel-tarjeta--pendiente">
-                <span class="panel-tarjeta-icono" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M10.3 4.3 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z" />
-                        <path d="M12 9v4" />
-                        <path d="M12 17h.01" />
-                    </svg>
-                </span>
-                <span class="panel-tarjeta-titulo">Factores de riesgo</span>
-                <span class="panel-tarjeta-texto">
-                    Registre y consulte los factores de riesgo identificados.
-                </span>
-                <span class="panel-etiqueta panel-etiqueta--pendiente">Próximamente</span>
-            </div>
-
-            <div class="panel-tarjeta panel-tarjeta--pendiente">
+            <a class="panel-tarjeta" asp-controller="Personal" asp-action="Seguimientos">
                 <span class="panel-tarjeta-icono" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -117,10 +98,26 @@
                 </span>
                 <span class="panel-tarjeta-titulo">Seguimientos</span>
                 <span class="panel-tarjeta-texto">
-                    Mantenga el registro de los seguimientos realizados.
+                    Mantenga el registro de los seguimientos realizados
                 </span>
-                <span class="panel-etiqueta panel-etiqueta--pendiente">Próximamente</span>
-            </div>
+                <span class="panel-etiqueta">Disponible</span>
+            </a>
+
+            <a class="panel-tarjeta" asp-controller="Personal" asp-action="FactoresRiesgo">
+                <span class="panel-tarjeta-icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.3 4.3 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z" />
+                        <path d="M12 9v4" />
+                        <path d="M12 17h.01" />
+                    </svg>
+                </span>
+                <span class="panel-tarjeta-titulo">Factores de riesgo</span>
+                <span class="panel-tarjeta-texto">
+                    Registre y consulte los factores de riesgo identificados
+                </span>
+                <span class="panel-etiqueta">Disponible</span>
+            </a>
 
             <a class="panel-tarjeta" asp-controller="Personal" asp-action="SolicitudesAcompanamiento">
                 <span class="panel-tarjeta-icono" aria-hidden="true">
@@ -131,7 +128,7 @@
                 </span>
                 <span class="panel-tarjeta-titulo">Solicitudes de acompañamiento</span>
                 <span class="panel-tarjeta-texto">
-                    Atienda las solicitudes de acompañamiento de los usuarios.
+                    Atienda las solicitudes de acompañamiento de los usuarios
                 </span>
                 <span class="panel-etiqueta">Disponible</span>
             </a>
@@ -145,11 +142,11 @@
                 </span>
                 <span class="panel-tarjeta-titulo">Comunicación</span>
                 <span class="panel-tarjeta-texto">
-                    Consulte y responda los mensajes de los casos que tiene asignados.
+                    Consulte y responda los mensajes de los casos que tiene asignados
                 </span>
             </a>
 
-            <div class="panel-tarjeta panel-tarjeta--pendiente">
+            <a class="panel-tarjeta" asp-controller="Personal" asp-action="Estadisticas">
                 <span class="panel-tarjeta-icono" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -161,10 +158,10 @@
                 </span>
                 <span class="panel-tarjeta-titulo">Estadísticas</span>
                 <span class="panel-tarjeta-texto">
-                    Consulte indicadores y resúmenes de la fundación.
+                    Consulte indicadores y resúmenes de la fundación
                 </span>
-                <span class="panel-etiqueta panel-etiqueta--pendiente">Próximamente</span>
-            </div>
+                <span class="panel-etiqueta">Disponible</span>
+            </a>
 
         </div>
     </section>

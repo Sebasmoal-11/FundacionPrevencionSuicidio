@@ -1,0 +1,67 @@
+@model Proyecto.ViewModels.FactoresRiesgoViewModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Factores de riesgo";
+    ViewData["PanelActivo"] = "factores";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/panel.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/modulos-personal.css" asp-append-version="true" />
+}
+
+<div class="panel">
+    <partial name="_PanelLateral" />
+
+    <main class="panel-contenido modulos-personal">
+        <header class="panel-bienvenida modulos-cabecera">
+            <p class="panel-saludo">Atención preventiva</p>
+            <h1>Factores de riesgo</h1>
+            <p>Consulte los factores de riesgo documentados en los casos que tiene asignados</p>
+        </header>
+
+        <section class="seguimientos-lista">
+            @if (Model.Casos.Count == 0)
+            {
+                <p class="modulo-vacio">No tiene casos asignados</p>
+            }
+            else
+            {
+                @foreach (var caso in Model.Casos)
+                {
+                    <article class="modulo-caso">
+                        <header>
+                            <div>
+                                <strong>@caso.Codigo</strong>
+                                <span>@caso.Usuario</span>
+                            </div>
+                            <span class="modulo-estado">@caso.Estado</span>
+                        </header>
+
+                        <h2>Factores documentados</h2>
+                        @if (caso.Factores.Count == 0)
+                        {
+                            <p class="modulo-vacio">No hay factores documentados para este caso</p>
+                        }
+                        else
+                        {
+                            <ul class="factores-documentados">
+                                @foreach (var factor in caso.Factores)
+                                {
+                                    <li>
+                                        <strong>@factor.Nombre</strong>
+                                        @if (!string.IsNullOrWhiteSpace(factor.Descripcion))
+                                        {
+                                            <span>@factor.Descripcion</span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </article>
+                }
+            }
+        </section>
+    </main>
+</div>

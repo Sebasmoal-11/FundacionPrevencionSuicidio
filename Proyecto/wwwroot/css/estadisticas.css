@@ -1,0 +1,131 @@
+.estadisticas {
+    min-width: 0;
+}
+
+.estadisticas-cabecera {
+    margin-bottom: 24px;
+}
+
+.estadisticas-resumen {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.estadistica-tarjeta {
+    display: flex;
+    min-height: 112px;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px;
+    border: 1px solid #dfe8ef;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(35, 69, 92, 0.06);
+}
+
+.estadistica-tarjeta strong {
+    color: #173a53;
+    font-size: 34px;
+    line-height: 1;
+}
+
+.estadistica-tarjeta-etiqueta {
+    color: #5a6d79;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.estadisticas-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.estadisticas-grafico {
+    min-height: 260px;
+    padding: 22px;
+    border: 1px solid #dfe8ef;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.estadisticas-grafico--grande {
+    grid-column: 1 / -1;
+}
+
+.estadisticas-grafico h2 {
+    margin: 0 0 20px;
+    color: #173a53;
+    font-size: 18px;
+}
+
+.grafico-barras,
+.grafico-riesgo {
+    display: grid;
+    gap: 14px;
+}
+
+.grafico-fila {
+    display: grid;
+    gap: 7px;
+}
+
+.grafico-etiqueta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #3e596a;
+    font-size: 14px;
+}
+
+.grafico-etiqueta strong {
+    color: #173a53;
+}
+
+.grafico-traza {
+    height: 12px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #edf2f5;
+}
+
+.grafico-barra {
+    height: 100%;
+    min-width: 0;
+    border-radius: 999px;
+    background: #55a88c;
+}
+
+.grafico-barra--azul {
+    background: #75528b;
+}
+
+.grafico-barra--naranja {
+    background: #d58b55;
+}
+
+.estadisticas-vacio {
+    color: #71818b;
+}
+
+@media (max-width: 900px) {
+    .estadisticas-resumen {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .estadisticas-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .estadisticas-grafico--grande {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 520px) {
+    .estadisticas-resumen {
+        grid-template-columns: 1fr;
+    }
+}
