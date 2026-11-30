@@ -11,6 +11,9 @@ En SSMS, ejecuta estos scripts en orden sobre la misma instancia:
 3. `DataBase/chatbot.sql` para los emisores y los IDs de conversaciones y mensajes.
 4. `DataBase/administracion.sql` para los estados de las alertas.
 5. `DataBase/casos.sql` para la trazabilidad alerta-caso y los catálogos de casos.
+6. `DataBase/EstadosSolicitud.sql` para los estados de acompañamiento.
+7. `DataBase/alertas_chatbot.sql` para el esquema de alertas y el historial del chatbot.
+8. `DataBase/comunicacion.sql` para conservar la precisión de las fechas de los mensajes del chat profesional.
 
 Usa una cuenta con acceso a las tablas de autenticación, del chatbot y de casos. Si reutilizas el usuario SQL de la aplicación anterior, también necesita actualizar `contrasena_hash` en `usuario` y `empleado` para actualizar hashes antiguos al iniciar sesión. El servicio conserva el formato scrypt estándar que generaba el módulo anterior y lo actualiza a PBKDF2 de ASP.NET tras un acceso válido. Las sesiones anteriores requieren volver a iniciar sesión.
 

@@ -1,0 +1,103 @@
+@model Proyecto.ViewModels.ComunicacionViewModel
+@{
+    ViewData["Title"] = "Comunicación";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/comunicacion.css" asp-append-version="true" />
+}
+
+<div class="comunicacion">
+    @if (Model.Personal)
+    {
+        <a asp-controller="Acceso" asp-action="Personal">Volver al panel</a>
+    }
+    else
+    {
+        <a asp-controller="Acceso" asp-action="Cuenta">Volver a Mi cuenta</a>
+    }
+    <h1>Comunicación</h1>
+
+    @if (Model.Caso is null)
+    {
+        <p>@(Model.Personal ? "Tus casos con asignación activa aparecerán aquí." : "Podrás escribirle a tu profesional cuando se le asigne tu caso.")</p>
+    }
+    else
+    {
+        <div class="comunicacion-contenido">
+            <nav aria-label="Casos con conversación">
+                @foreach (var caso in Model.Casos)
+                {
+                    <a asp-action="Index" asp-route-idCaso="@caso.Id"
+                       aria-current="@(caso.Id == Model.Caso.Id ? "page" : null)">
+                        CAS-@caso.Id · @caso.Nombre
+                    </a>
+                }
+            </nav>
+            <section class="comunicacion-chat" aria-label="Conversación del caso">
+                <header class="comunicacion-encabezado">
+                    <div>
+                        <h2>@Model.Caso.Nombre</h2>
+                        <span>@(Model.Personal ? "Usuario" : "Profesional asignado") · CAS-@Model.Caso.Id</span>
+                    </div>
+                    <a asp-action="Index" asp-route-idCaso="@Model.Caso.Id" aria-label="Actualizar conversación">Actualizar</a>
+                </header>
+                <div class="comunicacion-historial" id="historial-comunicacion" tabindex="0" role="region" aria-label="Historial de mensajes">
+                    @if (!Model.Personal && !Model.Caso.Cerrado)
+                    {
+                        <aside class="comunicacion-aviso" aria-label="Aviso de la Fundación">
+                            <strong>Fundación</strong>
+                            <p>Gracias, @User.Identity?.Name, por ponerte en contacto. <strong>@Model.Caso.Nombre</strong> estará a cargo de tu solicitud. Puedes dejarle un mensaje aquí y te responderá cuando esté disponible.</p>
+                        </aside>
+                    }
+                    @if (Model.Mensajes.Count == 0)
+                    {
+                        <p>Todavía no hay mensajes en este caso.</p>
+                    }
+                    else
+                    {
+                        <ol class="comunicacion-mensajes">
+                            @foreach (var mensaje in Model.Mensajes)
+                            {
+                                <li class="@(mensaje.Personal == Model.Personal ? "propio" : null)">
+                                    <strong>@(mensaje.Personal == Model.Personal ? "Tú" : mensaje.Personal ? "Profesional" : "Usuario")</strong>
+                                    <p>@mensaje.Contenido</p>
+                                    <time datetime="@DateTime.SpecifyKind(mensaje.Fecha, DateTimeKind.Utc).ToString("O")">
+                                        @mensaje.Fecha.AddHours(-6).ToString("dd/MM/yyyy HH:mm")
+                                    </time>
+                                </li>
+                            }
+                        </ol>
+                    }
+                </div>
+                <div class="comunicacion-pie">
+                    @if (TempData["ErrorComunicacion"] is string error)
+                    {
+                        <p role="alert">@error</p>
+                    }
+                    @if (Model.Caso.Cerrado)
+                    {
+                        <p>El caso está cerrado.</p>
+                    }
+                    else
+                    {
+                        <form asp-action="Enviar" asp-route-idCaso="@Model.Caso.Id" method="post">
+                            <label class="visually-hidden" for="contenido">Mensaje</label>
+                            <textarea id="contenido" name="contenido" placeholder="Escribe un mensaje…" required maxlength="2000" rows="2"></textarea>
+                            <button type="submit">Enviar</button>
+                        </form>
+                    }
+                </div>
+            </section>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        const historialComunicacion = document.getElementById("historial-comunicacion");
+        if (historialComunicacion) {
+            historialComunicacion.scrollTop = historialComunicacion.scrollHeight;
+        }
+    </script>
+}

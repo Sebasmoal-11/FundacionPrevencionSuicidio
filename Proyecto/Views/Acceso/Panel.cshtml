@@ -36,9 +36,7 @@
             <a class="panel-menu-item" asp-controller="Personal" asp-action="SolicitudesAcompanamiento">
                 Solicitudes
             </a>
-            <span class="panel-menu-item deshabilitado">
-                Comunicación <small>Pronto</small>
-            </span>
+            <a class="panel-menu-item" asp-controller="Comunicacion" asp-action="Index">Comunicación</a>
             <span class="panel-menu-item deshabilitado">
                 Estadísticas <small>Pronto</small>
             </span>
@@ -138,19 +136,18 @@
                 <span class="panel-etiqueta">Disponible</span>
             </a>
 
-            <div class="panel-tarjeta panel-tarjeta--pendiente">
+            <a class="panel-tarjeta" asp-controller="Comunicacion" asp-action="Index">
                 <span class="panel-tarjeta-icono" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4H8L3 23l1.5-5.2A8.4 8.4 0 0 1 12.6 3h.3a8.4 8.4 0 0 1 8.1 8.5z" />
                     </svg>
                 </span>
-                <span class="panel-tarjeta-titulo">Comunicación con profesionales</span>
+                <span class="panel-tarjeta-titulo">Comunicación</span>
                 <span class="panel-tarjeta-texto">
-                    Gestione la comunicación entre usuarios y profesionales.
+                    Consulte y responda los mensajes de los casos que tiene asignados.
                 </span>
-                <span class="panel-etiqueta panel-etiqueta--pendiente">Próximamente</span>
-            </div>
+            </a>
 
             <div class="panel-tarjeta panel-tarjeta--pendiente">
                 <span class="panel-tarjeta-icono" aria-hidden="true">
